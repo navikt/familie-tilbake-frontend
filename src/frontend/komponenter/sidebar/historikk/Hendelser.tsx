@@ -5,6 +5,7 @@ import type { RolleTag } from '@/utils/rolle';
 import { BodyShort, Detail, Process, Tag } from '@navikt/ds-react';
 
 import { DokumentLenke } from '@/komponenter/dokument/DokumentLenke';
+import { formatterDatostring } from '@/utils/dateUtils';
 import { fraIsoStringTilDatoOgKlokkeslett } from '@/utils/dato';
 import { baseRolleTag } from '@/utils/rolle';
 import { Hendelser as Sporingshendelser, Sporingskontekst, sporHendelse } from '@/utils/sporing';
@@ -37,22 +38,19 @@ export const Hendelser: FC<Props> = ({ hendelser }: Props) => {
                     const {
                         JOURNALPOST_ID: journalpostId,
                         DOKUMENTINFO_ID: dokumentId,
-                        ...ekstraInfo
+                        NY_FRIST_FOR_UTTALELSE: nyFristForUttalelse,
                     } = hendelse.ekstraInfo;
                     return (
                         <Process.Event
                             key={`${hendelse.opprettet}-${hendelse.tittel}`}
-                            title={hendelse.tittel}
+                            title={
+                                nyFristForUttalelse
+                                    ? `${hendelse.tittel}: ${formatterDatostring(nyFristForUttalelse)}`
+                                    : hendelse.tittel
+                            }
                             timestamp={fraIsoStringTilDatoOgKlokkeslett(hendelse.opprettet)}
                             status="completed"
                             // bullet
-                            /* 
-                                1. mellomrom mellom detaljer og beskrivelse
-                                2. se etter forskjellige typer som kan populere bullet
-                                3. hva med uttalelsesfrist?
-                                4. Se på pdf-biten, feil som vises etc.
-                                5. Se historikk-feil som dukker opp
-                            */
                         >
                             <Detail className="flex gap-2 items-center mb-2">
                                 <Tag
@@ -60,22 +58,17 @@ export const Hendelser: FC<Props> = ({ hendelser }: Props) => {
                                     variant="moderate"
                                     size="small"
                                 >
-                                    {rolleTag[hendelse.rolle].label}
+                                    {rolleTag[hendelse.rolle].label}{' '}
+                                    {hendelse.rolleIdent !== 'VL' &&
+                                        hendelse.rolleIdent !== null &&
+                                        hendelse.rolleIdent}
                                 </Tag>
-                                {hendelse.rolleIdent !== 'VL' &&
-                                    hendelse.rolleIdent !== null &&
-                                    hendelse.rolleIdent}
                             </Detail>
                             {hendelse.beskrivelse && (
                                 <BodyShort size="small" className="whitespace-pre-line mb-2">
                                     {hendelse.beskrivelse}
                                 </BodyShort>
                             )}
-                            {Object.entries(ekstraInfo).map(([nøkkel, verdi]) => (
-                                <BodyShort key={nøkkel} size="small">
-                                    {nøkkel}: {verdi}
-                                </BodyShort>
-                            ))}
                             {journalpostId && dokumentId && (
                                 <DokumentLenke
                                     journalpostId={journalpostId}

@@ -55,17 +55,32 @@ describe('Hendelser', () => {
                         rolle: 'SAKSBEHANDLER',
                         rolleIdent: 'Z999999',
                         beskrivelse: 'Første linje\nAndre linje',
-                        ekstraInfo: { Begrunnelse: 'Klar for godkjenning' },
+                        ekstraInfo: {},
                     }),
                 ]}
             />
         );
 
         expect(screen.getByText('12.11.2026 kl. 14:15')).toBeInTheDocument();
-        expect(screen.getByText('Saksbehandler')).toBeInTheDocument();
-        expect(screen.getByText('Z999999')).toBeInTheDocument();
+        expect(screen.getByText('Saksbehandler Z999999')).toBeInTheDocument();
         expect(screen.getByText(/Første linje\s+Andre linje/)).toBeInTheDocument();
-        expect(screen.getByText('Begrunnelse: Klar for godkjenning')).toBeInTheDocument();
+    });
+
+    test('skal vise ny frist for uttalelse i tittelen', () => {
+        render(
+            <Hendelser
+                hendelser={[
+                    lagHendelse({
+                        tittel: 'Ny frist for uttalelse',
+                        ekstraInfo: {
+                            NY_FRIST_FOR_UTTALELSE: '2026-12-15',
+                        },
+                    }),
+                ]}
+            />
+        );
+
+        expect(screen.getByText('Ny frist for uttalelse: 15.12.2026')).toBeInTheDocument();
     });
 
     test('skal lenke til dokumentet i ny fane uten å vise dokument-id-ene', () => {
@@ -80,7 +95,6 @@ describe('Hendelser', () => {
                                     ekstraInfo: {
                                         JOURNALPOST_ID: '123',
                                         DOKUMENTINFO_ID: '456',
-                                        Mottaker: 'Bruker',
                                     },
                                 }),
                             ]}
@@ -101,7 +115,6 @@ describe('Hendelser', () => {
         expect(dokumentlenke).toHaveAttribute('rel', 'noopener noreferrer');
         expect(screen.queryByRole('button', { name: /Åpne dokument/ })).not.toBeInTheDocument();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-        expect(screen.getByText('Mottaker: Bruker')).toBeInTheDocument();
         expect(screen.queryByText(/JOURNALPOST_ID|DOKUMENTINFO_ID/)).not.toBeInTheDocument();
     });
 
