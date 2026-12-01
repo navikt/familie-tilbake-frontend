@@ -16,7 +16,7 @@ import { vi } from 'vitest';
 
 import { FagsakContext } from '@/context/FagsakContext';
 import { behandlingHentDokumentInfoOptions } from '@/generated-new/@tanstack/react-query.gen';
-import { dokumentHentDokument } from '@/generated-new/sdk.gen';
+import { behandlingHentDokumentInfo, dokumentHentDokument } from '@/generated-new/sdk.gen';
 import { TestBehandlingProvider } from '@/testdata/behandlingContextFactory';
 import { lagFagsak } from '@/testdata/fagsakFactory';
 
@@ -34,6 +34,7 @@ const { lagreVedtaksbrev, lagForhåndsvisning } = vi.hoisted(() => ({
 
 vi.mock('@/generated-new/sdk.gen', async importOriginal => ({
     ...(await importOriginal<typeof import('@/generated-new/sdk.gen')>()),
+    behandlingHentDokumentInfo: vi.fn(),
     dokumentHentDokument: vi.fn(),
 }));
 
@@ -43,6 +44,7 @@ vi.mock('@/generated-new/@tanstack/react-query.gen', async importOriginal => ({
     brevLagSvgVedtaksbrevMutation: () => ({ mutationFn: lagForhåndsvisning }),
 }));
 
+const behandlingHentDokumentInfoMock = vi.mocked(behandlingHentDokumentInfo);
 const dokumentHentDokumentMock = vi.mocked(dokumentHentDokument);
 
 const BEHANDLING_ID = 'uuid-1';
@@ -76,18 +78,6 @@ const lagQueryClientMedSendtBrev = (): QueryClient => {
         { brevSendt: '2025-01-10', journalpostId: JOURNALPOST_ID, dokumentId: DOKUMENT_ID }
     );
     return queryClient;
-};
-
-const lagBlobFeil = (innhold: string): unknown => ({
-    response: { data: new Blob([innhold], { type: 'application/json' }) },
-});
-
-const renderMedFeilendeDokumenthenting = (
-    feil: unknown,
-    queryClient: QueryClient = lagQueryClientMedSendtBrev()
-): RenderResult => {
-    dokumentHentDokumentMock.mockRejectedValue(feil);
-    return renderVedtaksbrev(lagVedtaksbrevData(), queryClient, true);
 };
 
 const standardTextareaDescription = 'Tekstområde med plass til 3000 tegn.';
@@ -230,60 +220,40 @@ describe('Vedtaksbrev', () => {
         ]);
     });
 
-    describe('feilmelding for sendt vedtaksbrev', () => {
+    describe('sendt vedtaksbrev', () => {
         beforeEach(() => {
             dokumentHentDokumentMock.mockReset();
+            behandlingHentDokumentInfoMock.mockReset();
         });
 
-        test('skal vise feilmeldingen fra feilresponsens blob', async () => {
-            renderMedFeilendeDokumenthenting(
-                lagBlobFeil(JSON.stringify({ melding: 'Dokumentet er ikke journalført ennå.' }))
+        test('skal vise knapp for brevet uten å hente det før knappen brukes', () => {
+            renderVedtaksbrev(lagVedtaksbrevData(), lagQueryClientMedSendtBrev(), true);
+
+            expect(
+                screen.getByRole('button', { name: 'Se brevet: vedtaksbrev (åpnes i ny fane)' })
+            ).toBeInTheDocument();
+            expect(
+                screen.queryByRole('heading', { name: 'Lag vedtaksbrev' })
+            ).not.toBeInTheDocument();
+            expect(dokumentHentDokumentMock).not.toHaveBeenCalled();
+        });
+
+        test('skal vise feilmelding når dokumentinformasjonen ikke kan hentes', async () => {
+            behandlingHentDokumentInfoMock.mockRejectedValue({
+                response: { data: { melding: 'Fant ikke vedtaksbrevet.' } },
+            });
+
+            renderVedtaksbrev(
+                lagVedtaksbrevData(),
+                new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+                true
             );
 
             expect(
                 await screen.findByText('Kunne ikke hente det sendte vedtaksbrevet')
             ).toBeInTheDocument();
-            expect(
-                await screen.findByText('Dokumentet er ikke journalført ennå.')
-            ).toBeInTheDocument();
-        });
-
-        test('skal vise standardtekst når bloben ikke inneholder en gyldig feilmelding', async () => {
-            renderMedFeilendeDokumenthenting(lagBlobFeil('ikke gyldig json'));
-
-            expect(await screen.findByText('Prøv igjen senere.')).toBeInTheDocument();
-        });
-
-        test('skal vise standardtekst når feilen ikke har en blob-respons', async () => {
-            renderMedFeilendeDokumenthenting({ response: { data: { melding: 'noe feil' } } });
-
-            expect(await screen.findByText('Prøv igjen senere.')).toBeInTheDocument();
-        });
-
-        test('skal ikke hente dokumentet på nytt når komponenten mountes på nytt etter en feil', async () => {
-            const queryClient = lagQueryClientMedSendtBrev();
-            const { unmount } = renderMedFeilendeDokumenthenting(
-                lagBlobFeil(JSON.stringify({ melding: 'Dokumentet er ikke journalført ennå.' })),
-                queryClient
-            );
-
-            expect(
-                await screen.findByText('Dokumentet er ikke journalført ennå.')
-            ).toBeInTheDocument();
-            expect(dokumentHentDokumentMock).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({
-                    path: { journalpostId: JOURNALPOST_ID, dokumentInfoId: DOKUMENT_ID },
-                    headers: { 'Behandling-Id': BEHANDLING_ID, 'Fagsak-Id': EKSTERN_FAGSAK_ID },
-                })
-            );
-
-            unmount();
-            renderVedtaksbrev(lagVedtaksbrevData(), queryClient, true);
-
-            expect(
-                await screen.findByText('Kunne ikke hente det sendte vedtaksbrevet')
-            ).toBeInTheDocument();
-            expect(dokumentHentDokumentMock).toHaveBeenCalledTimes(1);
+            expect(screen.getByText('Fant ikke vedtaksbrevet.')).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /Se brevet/ })).not.toBeInTheDocument();
         });
     });
 });

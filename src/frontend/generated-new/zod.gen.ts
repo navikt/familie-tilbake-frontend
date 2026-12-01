@@ -1423,17 +1423,6 @@ export const zBehandlingHentHistorikkPath = z.object({
  */
 export const zBehandlingHentHistorikkResponse = z.array(zHendelse);
 
-export const zBehandlingHentDokumentPath = z.object({
-    behandlingId: z.uuid(),
-    journalpostId: z.string(),
-    dokumentInfoId: z.string(),
-});
-
-/**
- * The request has succeeded.
- */
-export const zBehandlingHentDokumentResponse = z.string();
-
 export const zBehandlingBenyttNyesteKravgrunnlagPath = z.object({
     behandlingId: z.uuid(),
 });

@@ -11,20 +11,17 @@ import type { VedtaksbrevFormData } from './schema';
 
 import { Heading, HStack, Tag } from '@navikt/ds-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { useBehandling } from '@/context/BehandlingContext';
 import { useBehandlingState } from '@/context/BehandlingStateContext';
-import { useFagsak } from '@/context/FagsakContext';
 import {
     behandlingHentDokumentInfoOptions,
     behandlingHentVedtaksbrevQueryKey,
     behandlingOppdaterVedtaksbrevMutation,
     brevLagSvgVedtaksbrevMutation,
-    dokumentHentDokumentOptions,
 } from '@/generated-new/@tanstack/react-query.gen';
-import { lesFeilmeldingFraBlob } from '@/utils/blobFeilmelding';
 import { fraIsoStringTilDatoOgKlokkeslett } from '@/utils/dato';
 
 import { Forhåndsvisning } from './Forhåndsvisning';
@@ -57,7 +54,6 @@ type Props = {
 
 export const Vedtaksbrev: FC<Props> = ({ vedtaksbrevData, onSubmit }: Props) => {
     const { behandlingId } = useBehandling();
-    const { eksternFagsakId } = useFagsak();
     const { behandlingILesemodus } = useBehandlingState();
     const queryClient = useQueryClient();
 
@@ -82,64 +78,11 @@ export const Vedtaksbrev: FC<Props> = ({ vedtaksbrevData, onSubmit }: Props) => 
         refetchOnReconnect: false,
     });
 
-    const journalpostId = dokumentInfo?.journalpostId ?? undefined;
-    const dokumentId = dokumentInfo?.dokumentId ?? undefined;
-    const harSendtBrev = !!journalpostId && !!dokumentId;
+    const harSendtBrev = !!dokumentInfo?.journalpostId && !!dokumentInfo.dokumentId;
     const dokumentInfoHarFeilet =
         behandlingILesemodus && dokumentInfo === undefined && !!dokumentInfoFeil;
     const venterPåDokumentInfo =
         behandlingILesemodus && dokumentInfo === undefined && !dokumentInfoFeil;
-
-    const { data: sendtDokument, error: sendtDokumentFeil } = useQuery({
-        ...dokumentHentDokumentOptions({
-            path: {
-                journalpostId: journalpostId ?? '',
-                dokumentInfoId: dokumentId ?? '',
-            },
-            headers: { 'Behandling-Id': behandlingId, 'Fagsak-Id': eksternFagsakId },
-        }),
-        enabled: harSendtBrev,
-        retry: false,
-        retryOnMount: false,
-        refetchOnWindowFocus: false,
-        refetchOnMount: false,
-        refetchOnReconnect: false,
-    });
-
-    const [sendtDokumentFeilmelding, setSendtDokumentFeilmelding] = useState<string | undefined>();
-
-    useEffect(() => {
-        if (dokumentInfoHarFeilet) {
-            setSendtDokumentFeilmelding(
-                dokumentInfoFeil?.response?.data?.melding ?? 'Prøv igjen senere.'
-            );
-            return;
-        }
-        if (!sendtDokumentFeil) {
-            setSendtDokumentFeilmelding(undefined);
-            return;
-        }
-        let avbrutt = false;
-        lesFeilmeldingFraBlob(sendtDokumentFeil).then(feil => {
-            if (!avbrutt) {
-                setSendtDokumentFeilmelding(feil?.melding ?? 'Prøv igjen senere.');
-            }
-        });
-        return (): void => {
-            avbrutt = true;
-        };
-    }, [sendtDokumentFeil, dokumentInfoHarFeilet, dokumentInfoFeil]);
-
-    const sendtBrevUrl = useMemo(() => {
-        if (!sendtDokument) return null;
-        return URL.createObjectURL(new Blob([sendtDokument], { type: 'application/pdf' }));
-    }, [sendtDokument]);
-
-    useEffect(() => {
-        return (): void => {
-            if (sendtBrevUrl) URL.revokeObjectURL(sendtBrevUrl);
-        };
-    }, [sendtBrevUrl]);
 
     const sisteForhåndsvisning = useRef<Options<BrevLagSvgVedtaksbrevData> | null>(null);
 
@@ -215,9 +158,12 @@ export const Vedtaksbrev: FC<Props> = ({ vedtaksbrevData, onSubmit }: Props) => 
     if (harSendtBrev || venterPåDokumentInfo || dokumentInfoHarFeilet) {
         return (
             <SendtVedtaksbrev
-                sendtBrevUrl={sendtBrevUrl}
-                feilmelding={sendtDokumentFeilmelding}
-                erFeil={!!sendtDokumentFeil || dokumentInfoHarFeilet}
+                dokumentInfo={harSendtBrev ? dokumentInfo : undefined}
+                feilmelding={
+                    dokumentInfoHarFeilet
+                        ? (dokumentInfoFeil?.response?.data?.melding ?? 'Prøv igjen senere.')
+                        : undefined
+                }
             />
         );
     }

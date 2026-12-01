@@ -2,22 +2,15 @@ import type { FC } from 'react';
 import type { Hendelse, Rolle } from '@/generated-new';
 import type { RolleTag } from '@/utils/rolle';
 
-import { ExternalLinkIcon } from '@navikt/aksel-icons';
-import { BodyShort, Button, Detail, Process, Tag } from '@navikt/ds-react';
-import { useState } from 'react';
+import { BodyShort, Detail, Process, Tag } from '@navikt/ds-react';
 
+import { DokumentLenke } from '@/komponenter/dokument/DokumentLenke';
 import { fraIsoStringTilDatoOgKlokkeslett } from '@/utils/dato';
 import { baseRolleTag } from '@/utils/rolle';
-
-import { HistorikkDokument } from './HistorikkDokument';
+import { Hendelser as Sporingshendelser, Sporingskontekst, sporHendelse } from '@/utils/sporing';
 
 type Props = {
     hendelser: Hendelse[];
-};
-
-type ValgtDokument = {
-    journalpostId: string;
-    dokumentId: string;
 };
 
 const rolleTag: Record<Rolle, RolleTag> = {
@@ -26,8 +19,6 @@ const rolleTag: Record<Rolle, RolleTag> = {
 };
 
 export const Hendelser: FC<Props> = ({ hendelser }: Props) => {
-    const [valgtDokument, setValgtDokument] = useState<ValgtDokument | null>(null);
-
     if (hendelser.length === 0) {
         return (
             <BodyShort size="small" className="flex flex-1 justify-center items-center">
@@ -86,30 +77,27 @@ export const Hendelser: FC<Props> = ({ hendelser }: Props) => {
                                 </BodyShort>
                             ))}
                             {journalpostId && dokumentId && (
-                                <Button
-                                    variant="tertiary"
-                                    size="small"
-                                    icon={<ExternalLinkIcon aria-hidden />}
-                                    iconPosition="right"
-                                    onClick={(): void =>
-                                        setValgtDokument({ journalpostId, dokumentId })
+                                <DokumentLenke
+                                    journalpostId={journalpostId}
+                                    dokumentId={dokumentId}
+                                    beskrivelse={hendelse.tittel}
+                                    sporingsklikk={(): void =>
+                                        sporHendelse(Sporingshendelser.NAVIGERE, {
+                                            kontekst: Sporingskontekst.Sidebar,
+                                            seksjon: 'historikk',
+                                            komponentId: 'historikk-dokument',
+                                            lenketekst: 'Åpne dokument',
+                                            destinasjon: 'dokument i ny fane',
+                                        })
                                     }
                                 >
                                     Åpne dokument
-                                    <span className="sr-only">: {hendelse.tittel}</span>
-                                </Button>
+                                </DokumentLenke>
                             )}
                         </Process.Event>
                     );
                 })}
             </Process>
-            {valgtDokument && (
-                <HistorikkDokument
-                    journalpostId={valgtDokument.journalpostId}
-                    dokumentId={valgtDokument.dokumentId}
-                    onClose={(): void => setValgtDokument(null)}
-                />
-            )}
         </>
     );
 };

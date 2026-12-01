@@ -118,12 +118,6 @@ const opprettQueryClientMedForhåndsvarselData = (
     return queryClient;
 };
 
-const leggTilSendtDokumentData = (queryClient: QueryClient): void => {
-    queryClient.setMutationDefaults(['hentSendtDokument'], {
-        mutationFn: async () => new Blob(['PDF content'], { type: 'application/pdf' }),
-    });
-};
-
 const renderMedQueryClient = (queryClient: QueryClient, behandling?: BehandlingDto): void => {
     render(
         <FagsakContext value={lagFagsak()}>
@@ -147,7 +141,6 @@ const renderSendtForhåndsvarsel = (nyFrist?: string): void => {
     const queryClient = opprettQueryClientMedForhåndsvarselData(
         lagSendtForhåndsvarselResponse(nyFrist)
     );
-    leggTilSendtDokumentData(queryClient);
     renderMedQueryClient(queryClient);
 };
 
@@ -205,7 +198,7 @@ const velgUnntak = async (user: UserEvent): Promise<void> => {
 
 const visBrevKnapp = (): HTMLElement => screen.getByRole('button', { name: 'Vis brevet' });
 
-const seBrevKnapp = (): HTMLElement => screen.getByRole('button', { name: 'Se brevet' });
+const seBrevKnapp = (): HTMLElement => screen.getByRole('button', { name: /^Se brevet/ });
 
 const ventPåPdfModal = async (): Promise<HTMLElement> => screen.findByRole('dialog');
 
@@ -575,24 +568,18 @@ describe('Forhåndsvarsel', () => {
     });
 
     describe('Vis sendt varselbrev', () => {
-        test('burde vise "Se brevet"-knapp når varsel er sendt', () => {
+        test('burde vise "Se brevet"-knapp som åpner varselbrevet i ny fane når varsel er sendt', () => {
             renderSendtForhåndsvarsel();
 
-            expect(seBrevKnapp()).toBeInTheDocument();
-        });
-
-        test('burde åpne PDF-modal ved klikk på "Se brevet" når varsel er sendt', async () => {
-            renderSendtForhåndsvarsel();
-
-            await user.click(seBrevKnapp());
-
-            expect(await ventPåPdfModal()).toBeInTheDocument();
+            expect(seBrevKnapp()).toHaveAccessibleName(
+                'Se brevet: forhåndsvarsel (åpnes i ny fane)'
+            );
         });
 
         test('burde ikke vise "Se brevet"-knapp når varsel ikke er sendt', () => {
             renderForhåndsvarsel();
 
-            expect(screen.queryByRole('button', { name: 'Se brevet' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /^Se brevet/ })).not.toBeInTheDocument();
         });
     });
 

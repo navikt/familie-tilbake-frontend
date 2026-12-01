@@ -11,7 +11,6 @@ import {
     behandlingForeslaaVedtak,
     behandlingForhandsvarsel,
     behandlingHentBehandling,
-    behandlingHentDokument,
     behandlingHentDokumentInfo,
     behandlingHentHistorikk,
     behandlingHentVarselbrevTekster,
@@ -59,12 +58,9 @@ import type {
     BehandlingHentBehandlingData,
     BehandlingHentBehandlingError,
     BehandlingHentBehandlingResponse,
-    BehandlingHentDokumentData,
-    BehandlingHentDokumentError,
     BehandlingHentDokumentInfoData,
     BehandlingHentDokumentInfoError,
     BehandlingHentDokumentInfoResponse,
-    BehandlingHentDokumentResponse,
     BehandlingHentHistorikkData,
     BehandlingHentHistorikkError,
     BehandlingHentHistorikkResponse,
@@ -131,6 +127,7 @@ import type {
     BrevmottakerSlettBrevmottakerData,
     BrevmottakerSlettBrevmottakerError,
     DokumentHentDokumentData,
+    DokumentHentDokumentError,
     DokumentHentDokumentResponse,
     DokumentHentVedtaksdokumenterData,
     DokumentHentVedtaksdokumenterError,
@@ -429,28 +426,6 @@ export const behandlingHentHistorikkOptions = (options: Options<BehandlingHentHi
             return data;
         },
         queryKey: behandlingHentHistorikkQueryKey(options),
-    });
-
-export const behandlingHentDokumentQueryKey = (options: Options<BehandlingHentDokumentData>) =>
-    createQueryKey('behandlingHentDokument', options);
-
-export const behandlingHentDokumentOptions = (options: Options<BehandlingHentDokumentData>) =>
-    queryOptions<
-        BehandlingHentDokumentResponse,
-        AxiosError<BehandlingHentDokumentError>,
-        BehandlingHentDokumentResponse,
-        ReturnType<typeof behandlingHentDokumentQueryKey>
-    >({
-        queryFn: async ({ queryKey, signal }) => {
-            const { data } = await behandlingHentDokument({
-                ...options,
-                ...queryKey[0],
-                signal,
-                throwOnError: true,
-            });
-            return data;
-        },
-        queryKey: behandlingHentDokumentQueryKey(options),
     });
 
 export const behandlingBenyttNyesteKravgrunnlagMutation = (
@@ -823,7 +798,7 @@ export const dokumentHentDokumentQueryKey = (options: Options<DokumentHentDokume
 export const dokumentHentDokumentOptions = (options: Options<DokumentHentDokumentData>) =>
     queryOptions<
         DokumentHentDokumentResponse,
-        AxiosError<DefaultError>,
+        AxiosError<DokumentHentDokumentError>,
         DokumentHentDokumentResponse,
         ReturnType<typeof dokumentHentDokumentQueryKey>
     >({

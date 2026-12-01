@@ -1,6 +1,13 @@
 import type { Hendelse } from '@/generated-new';
 
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
+
+import { BehandlingContext } from '@/context/BehandlingContext';
+import { FagsakContext } from '@/context/FagsakContext';
+import { lagBehandling } from '@/testdata/behandlingFactory';
+import { lagFagsak } from '@/testdata/fagsakFactory';
+import { createTestQueryClient } from '@/testutils/queryTestUtils';
 
 import { Hendelser } from './Hendelser';
 
@@ -61,33 +68,52 @@ describe('Hendelser', () => {
         expect(screen.getByText('Begrunnelse: Klar for godkjenning')).toBeInTheDocument();
     });
 
-    test('skal vise knapp for dokument i stedet for journalpost- og dokument-id', () => {
+    test('skal lenke til dokumentet i ny fane uten å vise dokument-id-ene', () => {
         render(
-            <Hendelser
-                hendelser={[
-                    lagHendelse({
-                        tittel: 'Varsel sendt',
-                        ekstraInfo: {
-                            JOURNALPOST_ID: '123',
-                            DOKUMENTINFO_ID: '456',
-                            Mottaker: 'Bruker',
-                        },
-                    }),
-                ]}
-            />
+            <QueryClientProvider client={createTestQueryClient()}>
+                <FagsakContext value={lagFagsak()}>
+                    <BehandlingContext value={lagBehandling({ behandlingId: 'behandling-1' })}>
+                        <Hendelser
+                            hendelser={[
+                                lagHendelse({
+                                    tittel: 'Varsel sendt',
+                                    ekstraInfo: {
+                                        JOURNALPOST_ID: '123',
+                                        DOKUMENTINFO_ID: '456',
+                                        Mottaker: 'Bruker',
+                                    },
+                                }),
+                            ]}
+                        />
+                    </BehandlingContext>
+                </FagsakContext>
+            </QueryClientProvider>
         );
 
-        expect(
-            screen.getByRole('button', { name: 'Åpne dokument: Varsel sendt' })
-        ).toBeInTheDocument();
+        const dokumentlenke = screen.getByRole('link', {
+            name: 'Åpne dokument: Varsel sendt (åpnes i ny fane)',
+        });
+        expect(dokumentlenke).toHaveAttribute(
+            'href',
+            '/familie-tilbake/api/v1/dokumenter/journalpost/123/dokument/456'
+        );
+        expect(dokumentlenke).toHaveAttribute('target', '_blank');
+        expect(dokumentlenke).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(screen.queryByRole('button', { name: /Åpne dokument/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(screen.getByText('Mottaker: Bruker')).toBeInTheDocument();
         expect(screen.queryByText(/JOURNALPOST_ID|DOKUMENTINFO_ID/)).not.toBeInTheDocument();
     });
 
-    test('skal ikke vise dokumentknapp når dokument-id mangler', () => {
-        render(<Hendelser hendelser={[lagHendelse({ ekstraInfo: { JOURNALPOST_ID: '123' } })]} />);
+    test.each<Hendelse['ekstraInfo']>([
+        { JOURNALPOST_ID: '123' },
+        { DOKUMENTINFO_ID: '456' },
+        { JOURNALPOST_ID: '', DOKUMENTINFO_ID: '456' },
+        { JOURNALPOST_ID: '123', DOKUMENTINFO_ID: '' },
+    ])('skal ikke vise dokumentlenke når en id mangler eller er tom: %j', ekstraInfo => {
+        render(<Hendelser hendelser={[lagHendelse({ ekstraInfo })]} />);
 
-        expect(screen.queryByRole('button', { name: /Åpne dokument/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Åpne dokument/ })).not.toBeInTheDocument();
     });
 
     test('skal vise melding når det ikke finnes hendelser', () => {

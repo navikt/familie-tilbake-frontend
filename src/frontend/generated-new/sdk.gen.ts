@@ -21,12 +21,9 @@ import type {
     BehandlingHentBehandlingData,
     BehandlingHentBehandlingErrors,
     BehandlingHentBehandlingResponses,
-    BehandlingHentDokumentData,
-    BehandlingHentDokumentErrors,
     BehandlingHentDokumentInfoData,
     BehandlingHentDokumentInfoErrors,
     BehandlingHentDokumentInfoResponses,
-    BehandlingHentDokumentResponses,
     BehandlingHentHistorikkData,
     BehandlingHentHistorikkErrors,
     BehandlingHentHistorikkResponses,
@@ -100,6 +97,7 @@ import type {
     BrevmottakerSlettBrevmottakerErrors,
     BrevmottakerSlettBrevmottakerResponses,
     DokumentHentDokumentData,
+    DokumentHentDokumentErrors,
     DokumentHentDokumentResponses,
     DokumentHentVedtaksdokumenterData,
     DokumentHentVedtaksdokumenterErrors,
@@ -289,19 +287,6 @@ export const behandlingHentHistorikk = <ThrowOnError extends boolean = false>(
     >({
         responseType: 'json',
         url: '/api/v1/behandling/{behandlingId}/historikk',
-        ...options,
-    });
-
-export const behandlingHentDokument = <ThrowOnError extends boolean = false>(
-    options: Options<BehandlingHentDokumentData, ThrowOnError>
-): RequestResult<BehandlingHentDokumentResponses, BehandlingHentDokumentErrors, ThrowOnError> =>
-    (options.client ?? client).get<
-        BehandlingHentDokumentResponses,
-        BehandlingHentDokumentErrors,
-        ThrowOnError
-    >({
-        responseType: 'blob',
-        url: '/api/v1/behandling/{behandlingId}/journalpost/{journalpostId}/dokument/{dokumentInfoId}',
         ...options,
     });
 
@@ -567,8 +552,12 @@ export const brevLagSvgVedtaksbrev = <ThrowOnError extends boolean = false>(
 
 export const dokumentHentDokument = <ThrowOnError extends boolean = false>(
     options: Options<DokumentHentDokumentData, ThrowOnError>
-): RequestResult<DokumentHentDokumentResponses, unknown, ThrowOnError> =>
-    (options.client ?? client).get<DokumentHentDokumentResponses, unknown, ThrowOnError>({
+): RequestResult<DokumentHentDokumentResponses, DokumentHentDokumentErrors, ThrowOnError> =>
+    (options.client ?? client).get<
+        DokumentHentDokumentResponses,
+        DokumentHentDokumentErrors,
+        ThrowOnError
+    >({
         responseType: 'blob',
         url: '/api/v1/dokumenter/journalpost/{journalpostId}/dokument/{dokumentInfoId}',
         ...options,

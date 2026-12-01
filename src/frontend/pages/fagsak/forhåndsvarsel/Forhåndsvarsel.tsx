@@ -6,12 +6,11 @@ import type { IkkeVurdertFormData } from './schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Heading, HStack, InlineMessage, VStack } from '@navikt/ds-react';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { type DefaultValues, FormProvider, type SubmitHandler, useForm } from 'react-hook-form';
 
 import { useBehandling } from '@/context/BehandlingContext';
 import { useBehandlingState } from '@/context/BehandlingStateContext';
-import { useFagsak } from '@/context/FagsakContext';
 import {
     forhåndsvisBrevMutation,
     hentBehandlingQueryKey,
@@ -26,7 +25,6 @@ import {
     type BehandlingUtsettUttalelsesfristResponse,
     behandlingLagreBrukersuttalelse,
     behandlingLagreForhaandsvarselUnntak,
-    dokumentHentDokument,
     type ForhaandsvarselSteg,
     type ForhaandsvarselUnntak,
     type UpdateUttalelsesfrist,
@@ -41,11 +39,12 @@ import {
     behandlingUtsettUttalelsesfristMutation,
 } from '@/generated-new/@tanstack/react-query.gen';
 import { useActionBar } from '@/hooks/useActionBar';
+import { SendtBrevinfo } from '@/komponenter/dokument/SendtBrevinfo';
 import { Bekreftelsesmodal } from '@/komponenter/modal/bekreftelse/Bekreftelsesmodal';
 import { useVisGlobalAlert } from '@/stores/globalAlertStore';
 import { formatterDatostring } from '@/utils';
-import { lesFeilmeldingFraBlob } from '@/utils/blobFeilmelding';
 import { useStegNavigering } from '@/utils/sider';
+import { Hendelser, Sporingskontekst, sporHendelse } from '@/utils/sporing';
 
 import { StatusTag } from '../StegStatus';
 import { type BrukeruttalelseFormData, tilUttalelseSkjema } from './brukeruttalelseSchema';
@@ -56,7 +55,6 @@ import { BRUKERUTTALELSE_FORM_ID, SendtVarsel } from './SendtVarsel';
 import { SkalSendeForhåndsvarsel } from './SkalSendeForhåndsvarsel';
 import { ikkeVurdertSchema } from './schema';
 import { UtsettFristModal } from './UtsettFristModal';
-import { Varselbrevinfo } from './Varselbrevinfo';
 
 const utledForhåndsvarselDefaultValues = (
     forhåndsvarselSteg: ForhaandsvarselSteg,
@@ -78,7 +76,6 @@ const utledForhåndsvarselDefaultValues = (
 
 export const Forhåndsvarsel: FC = () => {
     const { behandlingId } = useBehandling();
-    const { eksternFagsakId } = useFagsak();
     const queryClient = useQueryClient();
     const visGlobalAlert = useVisGlobalAlert();
 
@@ -106,31 +103,6 @@ export const Forhåndsvarsel: FC = () => {
 
     queryClient.setMutationDefaults(['forhåndsvisBrev'], {
         ...forhåndsvisBrevMutation(),
-    });
-
-    queryClient.setMutationDefaults(['hentSendtDokument'], {
-        mutationFn: async ({
-            journalpostId,
-            dokumentInfoId,
-        }: {
-            journalpostId: string;
-            dokumentInfoId: string;
-        }) => {
-            const { data } = await dokumentHentDokument({
-                path: { journalpostId, dokumentInfoId },
-                headers: { 'Behandling-Id': behandlingId, 'Fagsak-Id': eksternFagsakId },
-                throwOnError: true,
-            });
-            return data;
-        },
-        onError: async (error: AxiosError<Blob>) => {
-            const feilmelding = await lesFeilmeldingFraBlob(error);
-            visGlobalAlert({
-                title: 'Kunne ikke vise forhåndsvarselet',
-                message: feilmelding?.melding ?? 'Prøv igjen senere.',
-                status: 'error',
-            });
-        },
     });
 
     return <ForhåndsvarselInnhold />;
@@ -164,28 +136,6 @@ export const ForhåndsvarselInnhold: FC = () => {
     const [valg, setValg] = useState<'send' | 'unntak'>();
 
     const erNyttForhåndsvarsel = tilbakeført === 'NyttKravgrunnlag' && !!sendtVarselbrev;
-
-    const hentSendtDokument = useMutation<
-        Blob,
-        AxiosError<Blob>,
-        { journalpostId: string; dokumentInfoId: string }
-    >({
-        mutationKey: ['hentSendtDokument'],
-    });
-
-    const varselbrevUrl = useMemo(() => {
-        if (!hentSendtDokument.data) return null;
-        return URL.createObjectURL(new Blob([hentSendtDokument.data], { type: 'application/pdf' }));
-    }, [hentSendtDokument.data]);
-
-    const onSeVarselbrev = (): void => {
-        if ((hentSendtDokument.isIdle || hentSendtDokument.isError) && sendtVarselbrev) {
-            hentSendtDokument.mutate({
-                journalpostId: sendtVarselbrev.journalpostId,
-                dokumentInfoId: sendtVarselbrev.dokumentId,
-            });
-        }
-    };
 
     const erRedigerbarForhåndsvarselFlyt =
         forhåndsvarselSteg.type === 'ikke_vurdert' || forhåndsvarselSteg.type === 'unntak';
@@ -414,11 +364,18 @@ export const ForhåndsvarselInnhold: FC = () => {
     const sidekolonne = (sendtVarselbrev || forhåndsvarselSteg.type === 'sendt') && (
         <VStack gap="space-8">
             {sendtVarselbrev && (
-                <Varselbrevinfo
-                    varselbrevUrl={varselbrevUrl}
+                <SendtBrevinfo
                     sendtTid={sendtVarselbrev.brevSendt}
-                    laster={hentSendtDokument.isPending}
-                    onSeBrevet={onSeVarselbrev}
+                    journalpostId={sendtVarselbrev.journalpostId}
+                    dokumentId={sendtVarselbrev.dokumentId}
+                    beskrivelse="forhåndsvarsel"
+                    sporingsklikk={(): void =>
+                        sporHendelse(Hendelser.KNAPP_KLIKKET, {
+                            kontekst: Sporingskontekst.Forhåndsvarsel,
+                            komponentId: 'vis-sendt-varselbrev',
+                            tekst: 'Se brevet',
+                        })
+                    }
                 />
             )}
             {uttalelsesfrist && (

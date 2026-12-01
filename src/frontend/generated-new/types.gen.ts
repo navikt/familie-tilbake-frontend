@@ -1582,41 +1582,6 @@ export type BehandlingHentHistorikkResponses = {
 export type BehandlingHentHistorikkResponse =
     BehandlingHentHistorikkResponses[keyof BehandlingHentHistorikkResponses];
 
-export type BehandlingHentDokumentData = {
-    body?: never;
-    path: {
-        behandlingId: string;
-        journalpostId: string;
-        dokumentInfoId: string;
-    };
-    query?: never;
-    url: '/api/v1/behandling/{behandlingId}/journalpost/{journalpostId}/dokument/{dokumentInfoId}';
-};
-
-export type BehandlingHentDokumentErrors = {
-    /**
-     * The server could not understand the request due to invalid syntax.
-     */
-    400: Error;
-    /**
-     * Server error
-     */
-    500: Error;
-};
-
-export type BehandlingHentDokumentError =
-    BehandlingHentDokumentErrors[keyof BehandlingHentDokumentErrors];
-
-export type BehandlingHentDokumentResponses = {
-    /**
-     * The request has succeeded.
-     */
-    200: Blob | File;
-};
-
-export type BehandlingHentDokumentResponse =
-    BehandlingHentDokumentResponses[keyof BehandlingHentDokumentResponses];
-
 export type BehandlingBenyttNyesteKravgrunnlagData = {
     body?: never;
     path: {
@@ -2083,6 +2048,24 @@ export type DokumentHentDokumentData = {
     query?: never;
     url: '/api/v1/dokumenter/journalpost/{journalpostId}/dokument/{dokumentInfoId}';
 };
+
+export type DokumentHentDokumentErrors = {
+    /**
+     * The server could not understand the request due to invalid syntax.
+     */
+    400: Error;
+    /**
+     * Access is unauthorized.
+     */
+    401: Error;
+    /**
+     * Access is forbidden.
+     */
+    403: Error;
+};
+
+export type DokumentHentDokumentError =
+    DokumentHentDokumentErrors[keyof DokumentHentDokumentErrors];
 
 export type DokumentHentDokumentResponses = {
     /**
