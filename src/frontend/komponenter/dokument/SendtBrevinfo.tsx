@@ -60,6 +60,7 @@ export const SendtBrevinfo: FC<Props> = ({
                     </VStack>
                 </HStack>
                 <Button
+                    type="button"
                     size="small"
                     data-color="neutral"
                     variant="secondary"

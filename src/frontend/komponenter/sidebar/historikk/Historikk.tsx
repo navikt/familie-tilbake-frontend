@@ -18,7 +18,7 @@ export const Historikk: FC = () => {
     } = useQuery(behandlingHentHistorikkOptions({ path: { behandlingId } }));
 
     return (
-        <VStack gap="space-16" className="min-h-full flex">
+        <VStack gap="space-16" className="min-h-full">
             <Heading size="small" level="2">
                 Historikk
             </Heading>
