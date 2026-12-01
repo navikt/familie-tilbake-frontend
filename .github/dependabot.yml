@@ -12,8 +12,8 @@ updates:
       - npm-registry
     schedule:
       interval: daily
-      time: '06:00'
-      timezone: Europe/Oslo
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 30
     groups:
       navikt-dependencies:
@@ -40,14 +40,14 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: weekly
-      day: sunday
-      timezone: Europe/Oslo
+      interval: daily
+    cooldown:
+      default-days: 3
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: daily
-      time: '06:00'
-      timezone: Europe/Oslo
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10
