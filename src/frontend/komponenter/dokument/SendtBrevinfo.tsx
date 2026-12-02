@@ -5,7 +5,7 @@ import { BodyShort, Box, Button, HStack, VStack } from '@navikt/ds-react';
 
 import { formatterDatostring } from '@/utils';
 
-import { useÅpneDokument } from './useÅpneDokument';
+import { dokumentHref } from './dokumentHref';
 
 type Props = {
     sendtTid: string;
@@ -22,8 +22,6 @@ export const SendtBrevinfo: FC<Props> = ({
     beskrivelse,
     sporingsklikk,
 }: Props) => {
-    const { henter, åpneDokument } = useÅpneDokument(journalpostId, dokumentId);
-
     return (
         <Box
             background="default"
@@ -60,18 +58,17 @@ export const SendtBrevinfo: FC<Props> = ({
                     </VStack>
                 </HStack>
                 <Button
-                    type="button"
+                    as="a"
+                    href={dokumentHref(journalpostId, dokumentId)}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     size="small"
                     data-color="neutral"
                     variant="secondary"
                     className="shrink-0"
-                    loading={henter}
                     icon={<ExternalLinkIcon aria-hidden />}
                     iconPosition="right"
-                    onClick={(): void => {
-                        sporingsklikk();
-                        åpneDokument();
-                    }}
+                    onClick={sporingsklikk}
                 >
                     Se brevet
                     <span className="sr-only">: {beskrivelse} (åpnes i ny fane)</span>

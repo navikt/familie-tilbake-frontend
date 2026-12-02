@@ -1,9 +1,9 @@
-import type { FC, MouseEvent, ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 
 import { ExternalLinkIcon } from '@navikt/aksel-icons';
-import { Link, Loader } from '@navikt/ds-react';
+import { Link } from '@navikt/ds-react';
 
-import { useÅpneDokument } from './useÅpneDokument';
+import { dokumentHref } from './dokumentHref';
 
 type Props = {
     journalpostId: string;
@@ -21,28 +21,16 @@ export const DokumentLenke: FC<Props> = ({
     beskrivelse,
     sporingsklikk,
     className,
-}: Props) => {
-    const { href, henter, åpneDokument } = useÅpneDokument(journalpostId, dokumentId);
-
-    return (
-        <Link
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-busy={henter}
-            className={className}
-            onClick={(event: MouseEvent<HTMLAnchorElement>): void => {
-                sporingsklikk();
-                åpneDokument(event);
-            }}
-        >
-            {children}
-            <span className="sr-only">{beskrivelse && `: ${beskrivelse}`} (åpnes i ny fane)</span>
-            {henter ? (
-                <Loader size="xsmall" title="Henter dokument" />
-            ) : (
-                <ExternalLinkIcon aria-hidden />
-            )}
-        </Link>
-    );
-};
+}: Props) => (
+    <Link
+        href={dokumentHref(journalpostId, dokumentId)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+        onClick={sporingsklikk}
+    >
+        {children}
+        <span className="sr-only">{beskrivelse && `: ${beskrivelse}`} (åpnes i ny fane)</span>
+        <ExternalLinkIcon aria-hidden />
+    </Link>
+);
