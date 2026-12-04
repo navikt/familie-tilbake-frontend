@@ -23,6 +23,7 @@ import {
     brevLagSvgVedtaksbrevMutation,
 } from '@/generated-new/@tanstack/react-query.gen';
 import { fraIsoStringTilDatoOgKlokkeslett } from '@/utils/dato';
+import { hentTraceId } from '@/utils/httpUtils';
 
 import { Forhåndsvisning } from './Forhåndsvisning';
 import {
@@ -159,6 +160,7 @@ export const Vedtaksbrev: FC<Props> = ({ vedtaksbrevData, onSubmit }: Props) => 
         return (
             <SendtVedtaksbrev
                 dokumentInfo={harSendtBrev ? dokumentInfo : undefined}
+                traceId={hentTraceId(dokumentInfoFeil)}
                 feilmelding={
                     dokumentInfoHarFeilet
                         ? (dokumentInfoFeil?.response?.data?.melding ?? 'Prøv igjen senere.')
@@ -189,6 +191,7 @@ export const Vedtaksbrev: FC<Props> = ({ vedtaksbrevData, onSubmit }: Props) => 
                     gjeldendeSide={gjeldendeSide}
                     onSideEndring={setGjeldendeSide}
                     erFeil={forhåndsvisningMutation.isError}
+                    traceId={hentTraceId(forhåndsvisningMutation.error)}
                     onLastInnPåNytt={(): void => {
                         forhåndsvisningMutation.reset();
                         debouncedUpdate();

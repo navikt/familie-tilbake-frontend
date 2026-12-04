@@ -18,9 +18,12 @@ export type ApiRessurs<T> = {
     stacktrace: string;
     status: RessursStatus;
     tittel?: string | null;
+    traceId?: string;
     frontendFeilmelding?: string;
     httpStatusCode?: number;
 };
+
+export type ApiFeilmelding = Omit<ApiError, 'traceId'> & Partial<Pick<ApiError, 'traceId'>>;
 
 export type Ressurs<T> =
     | {
@@ -29,25 +32,25 @@ export type Ressurs<T> =
       }
     | {
           frontendFeilmelding: string;
-          apiFeilmelding?: ApiError;
+          apiFeilmelding?: ApiFeilmelding;
           status: RessursStatus.Feilet;
           httpStatusCode?: number;
       }
     | {
           frontendFeilmelding: string;
-          apiFeilmelding?: ApiError;
+          apiFeilmelding?: ApiFeilmelding;
           status: RessursStatus.FunksjonellFeil;
           httpStatusCode?: number;
       }
     | {
           frontendFeilmelding: string;
-          apiFeilmelding?: ApiError;
+          apiFeilmelding?: ApiFeilmelding;
           status: RessursStatus.IkkeTilgang;
           httpStatusCode?: number;
       }
     | {
           frontendFeilmelding: string;
-          apiFeilmelding?: ApiError;
+          apiFeilmelding?: ApiFeilmelding;
           status: RessursStatus.ServerFeil;
           httpStatusCode?: number;
       }

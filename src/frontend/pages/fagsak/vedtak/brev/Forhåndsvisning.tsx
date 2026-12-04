@@ -3,11 +3,14 @@ import type { FC } from 'react';
 import { Button, HStack, InlineMessage, Pagination, Skeleton, VStack } from '@navikt/ds-react';
 import { Suspense } from 'react';
 
+import { TraceId } from '@/komponenter/feil/TraceId';
+
 type Props = {
     pdfSider: string[];
     gjeldendeSide: number;
     onSideEndring: (side: number) => void;
     erFeil: boolean;
+    traceId?: string;
     onLastInnPåNytt: () => void;
 };
 
@@ -16,6 +19,7 @@ export const Forhåndsvisning: FC<Props> = ({
     gjeldendeSide,
     onSideEndring,
     erFeil,
+    traceId,
     onLastInnPåNytt,
 }: Props) => (
     <Suspense fallback={<ForhåndsvisningSkjelett />}>
@@ -55,7 +59,7 @@ export const Forhåndsvisning: FC<Props> = ({
                             et midlertidig problem. Prøv å laste siden på nytt, eller prøv igjen om
                             litt.
                         </InlineMessage>
-
+                        <TraceId traceId={traceId} />
                         <Button variant="secondary" size="small" onClick={onLastInnPåNytt}>
                             Last inn på nytt
                         </Button>

@@ -19,6 +19,7 @@ import { useFormContext } from 'react-hook-form';
 import { useBehandling } from '@/context/BehandlingContext';
 import { PdfVisningModal } from '@/komponenter/pdf-visning-modal/PdfVisningModal';
 import { useVisGlobalAlert } from '@/stores/globalAlertStore';
+import { hentTraceId } from '@/utils/httpUtils';
 import { Hendelser, Sporingskontekst, sporHendelse } from '@/utils/sporing';
 
 const lagForhåndsvisningBody = (behandlingId: string, fritekst: string): BestillBrevDto => ({
@@ -71,6 +72,7 @@ export const ForhåndsvisVarselbrev: FC = () => {
                     visGlobalAlert({
                         title: 'Kunne ikke forhåndsvise forhåndsvarsel',
                         message: error.message,
+                        traceId: hentTraceId(error),
                         status: 'error',
                     });
                 },

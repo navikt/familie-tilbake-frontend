@@ -96,6 +96,11 @@ export type Brevmottakere = {
     tilleggsmottaker: Tilleggsmottaker | null;
 };
 
+export type BrevmottakereForDistribusjon = {
+    sendTilMottaker: boolean;
+    sendTilTilleggsmottaker: boolean;
+};
+
 export type Brukeruttalelse = {
     uttalelsesdato: string;
     hvorBrukerenUttalteSeg: string;
@@ -138,6 +143,7 @@ export type EndretPeriode = {
 export type Error = {
     tittel: string;
     melding: string;
+    traceId: string;
 };
 
 export type EtterKlage = {
@@ -202,6 +208,10 @@ export type ForaarsaketAvMottaker = {
 
 export type Foreldelse = {
     begrunnelse: string;
+};
+
+export type ForeslaVedtak = {
+    brevmottakere?: BrevmottakereForDistribusjon;
 };
 
 export type ForhaandsvarselErSendt = {
@@ -585,6 +595,7 @@ export type Section = {
 
 export type SendForhaandsvarsel = {
     tekstFraSaksbehandler: string;
+    brevmottakere?: BrevmottakereForDistribusjon;
 };
 
 export type Signatur = {
@@ -1364,7 +1375,7 @@ export type BehandlingOppdaterFaktaResponse =
     BehandlingOppdaterFaktaResponses[keyof BehandlingOppdaterFaktaResponses];
 
 export type BehandlingForeslaaVedtakData = {
-    body?: never;
+    body?: ForeslaVedtak;
     path: {
         behandlingId: string;
     };

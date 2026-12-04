@@ -6,6 +6,8 @@ import { Box, Button, Heading, Link, List, Modal, VStack } from '@navikt/ds-reac
 
 import { useBehandling } from '@/context/BehandlingContext';
 import { useFagsak } from '@/context/FagsakContext';
+import { TraceId } from '@/komponenter/feil/TraceId';
+import { hentTraceId } from '@/utils/httpUtils';
 
 import { hentFeilObjekt } from './feilObjekt';
 import { hentStatus } from './hentStatus';
@@ -66,6 +68,7 @@ export const FeilModal: FC<Props> = ({ feil, lukkFeilModal, beskjed }: Props) =>
                     <VStack gap="space-4" className="text-sm text-[#010B18AD]">
                         <span>Fagsak ID: {tilbakekrevingSakId}</span>
                         <span>Behandling ID: {behandlingId}</span>
+                        <TraceId traceId={hentTraceId(feil)} />
                     </VStack>
                 </VStack>
             </Modal.Body>

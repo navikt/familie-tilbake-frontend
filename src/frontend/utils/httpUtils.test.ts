@@ -1,6 +1,11 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 
-import { erInnenforHentPåNyttStatusKode, erServerFeil, skalForsøkePåNytt } from './httpUtils';
+import {
+    erInnenforHentPåNyttStatusKode,
+    erServerFeil,
+    hentTraceId,
+    skalForsøkePåNytt,
+} from './httpUtils';
 
 const lagAxiosFeil = (status: number): AxiosError => {
     const config = { headers: new AxiosHeaders() };
@@ -17,6 +22,32 @@ describe('erServerFeil', () => {
     test('burde være sann for 5xx', () => {
         expect(erServerFeil(500)).toBe(true);
         expect(erServerFeil(503)).toBe(true);
+    });
+
+    describe('hentTraceId', () => {
+        test('henter trace-ID fra Axios-respons', () => {
+            const feil = lagAxiosFeil(500);
+            if (!feil.response) throw new Error('Testfeilen mangler respons');
+            feil.response.data = { traceId: 'spor-123' };
+
+            expect(hentTraceId(feil)).toBe('spor-123');
+        });
+
+        test('henter trace-ID fra en innpakket feil', () => {
+            expect(hentTraceId({ traceId: 'spor-456' })).toBe('spor-456');
+        });
+
+        test.each([
+            null,
+            undefined,
+            'Feil',
+            new Error('Network Error'),
+            { response: { data: null } },
+            { response: { data: { traceId: 123 } } },
+            { traceId: '   ' },
+        ])('returnerer ingen trace-ID for feil uten gyldig ID (%s)', feil => {
+            expect(hentTraceId(feil)).toBeUndefined();
+        });
     });
 
     test('burde være usann for 4xx og udefinert status', () => {

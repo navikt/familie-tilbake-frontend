@@ -7,6 +7,7 @@ export type GlobalAlert = {
     title: string;
     status: LocalAlertProps['status'];
     message?: string;
+    traceId?: string;
     visPortenLenke?: boolean;
 };
 

@@ -8,7 +8,9 @@ import { useLocation } from 'react-router';
 
 import { useBehandlingState } from '@/context/BehandlingStateContext';
 import { useActionBar } from '@/hooks/useActionBar';
+import { TraceId } from '@/komponenter/feil/TraceId';
 import { useStegflyt } from '@/komponenter/stegflyt/useStegflyt';
+import { hentTraceId } from '@/utils/httpUtils';
 
 import { rapporterRenderFeil } from './rapporterRenderFeil';
 
@@ -19,6 +21,7 @@ type Props = {
 
 type State = {
     hasError: boolean;
+    traceId?: string;
 };
 
 const mapSynligStegTilStegNavn = (steg: SynligSteg): string => {
@@ -83,7 +86,7 @@ class StegErrorBoundaryInternal extends Component<Props, State> {
 
     static getDerivedStateFromError(error: Error): State {
         markErrorCaptured(error);
-        return { hasError: true };
+        return { hasError: true, traceId: hentTraceId(error) };
     }
 
     componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
@@ -125,13 +128,16 @@ class StegErrorBoundaryInternal extends Component<Props, State> {
                                     </List.Item>
                                 </List>
                             </div>
+                            <TraceId traceId={this.state.traceId} />
                         </LocalAlert.Content>
                     </LocalAlert>
                     <div>
                         <Button
                             variant="secondary"
                             size="small"
-                            onClick={(): void => this.setState({ hasError: false })}
+                            onClick={(): void =>
+                                this.setState({ hasError: false, traceId: undefined })
+                            }
                         >
                             Prøv på nytt
                         </Button>

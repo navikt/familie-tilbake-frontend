@@ -96,6 +96,7 @@ export const Forhåndsvarsel: FC = () => {
             visGlobalAlert({
                 title: error.response?.data?.tittel ?? 'Kunne ikke sende forhåndsvarsel',
                 message: error.response?.data?.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },
@@ -176,6 +177,7 @@ export const ForhåndsvarselInnhold: FC = () => {
             visGlobalAlert({
                 title: error.response?.data?.tittel ?? 'Kunne ikke lagre unntak',
                 message: error.response?.data?.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },
@@ -205,6 +207,7 @@ export const ForhåndsvarselInnhold: FC = () => {
             visGlobalAlert({
                 title: error.response?.data?.tittel ?? 'Kunne ikke lagre unntak',
                 message: error.response?.data?.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },
@@ -217,6 +220,7 @@ export const ForhåndsvarselInnhold: FC = () => {
             visGlobalAlert({
                 title: error.response?.data?.tittel ?? 'Kunne ikke lagre uttalelse',
                 message: error.response?.data?.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },
@@ -243,6 +247,7 @@ export const ForhåndsvarselInnhold: FC = () => {
             visGlobalAlert({
                 title: error.response?.data?.tittel ?? 'Kunne ikke utsette fristen',
                 message: error.response?.data?.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },
@@ -279,6 +284,7 @@ export const ForhåndsvarselInnhold: FC = () => {
                     visGlobalAlert({
                         title: error.response?.data?.tittel ?? 'Kunne ikke sende forhåndsvarsel',
                         message: error.response?.data?.melding,
+                        traceId: error.response?.data?.traceId,
                         status: 'error',
                     });
                 },

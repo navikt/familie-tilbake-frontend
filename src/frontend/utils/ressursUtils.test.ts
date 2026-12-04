@@ -22,12 +22,14 @@ describe('hentFrontendFeilmelding', () => {
             apiFeilmelding: {
                 tittel: 'Kunne ikke behandle vedtaket',
                 melding: 'En teknisk feil oppstod.',
+                traceId: 'spor-123',
             },
         };
 
         expect(hentGlobalAlertFeilmelding(ressurs, 'Standardtittel')).toEqual({
             title: 'Kunne ikke behandle vedtaket',
             message: 'En teknisk feil oppstod.',
+            traceId: 'spor-123',
         });
     });
 
