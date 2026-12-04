@@ -286,7 +286,8 @@ const [VilkårsvurderingProvider, useVilkårsvurdering] = createUseContext(() =>
                 finnesFeilmelding
                     ? response.frontendFeilmelding
                     : 'Ukjent feil ved innsending av vilkårsvurdering.',
-                finnesHttpStatusKode && response.httpStatusCode ? response.httpStatusCode : 500
+                finnesHttpStatusKode && response.httpStatusCode ? response.httpStatusCode : 500,
+                'apiFeilmelding' in response ? response.apiFeilmelding?.traceId : undefined
             );
         },
         onSettled: async () => {

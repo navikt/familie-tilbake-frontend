@@ -407,6 +407,7 @@ export const BehandlingContainer: FC = () => {
                     aria-live="polite"
                     status={alert.status}
                     title={alert.title}
+                    traceId={alert.traceId}
                     width={innholdsbredde}
                     venstrePosisjon={innholdVenstrePosisjon}
                     stackIndex={index}

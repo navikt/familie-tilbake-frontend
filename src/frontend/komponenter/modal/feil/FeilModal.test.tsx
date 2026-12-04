@@ -26,6 +26,13 @@ const renderFeilModal = (
 };
 
 describe('FeilModal', () => {
+    test('Viser trace-ID sammen med informasjonen til feilrapportering', () => {
+        renderFeilModal(new Feil('Lagring feilet', 500, 'spor-123'));
+
+        expect(screen.getByText('ID: spor-123')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Kopier ID-en' })).toBeInTheDocument();
+    });
+
     test('Viser feil-modalen med 400 Bad Request riktig', () => {
         const feilMelding = 'Du mangler nødvendige data i forespørselen din.';
         const mockFeil = new Feil(feilMelding, 400);

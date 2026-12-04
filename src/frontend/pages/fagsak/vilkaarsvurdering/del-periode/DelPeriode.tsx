@@ -121,6 +121,7 @@ export const DelPeriode: FC<Props> = ({
             visGlobalAlert({
                 title: error.response?.data?.tittel ?? 'Kunne ikke dele opp perioden',
                 message: error.response?.data?.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },

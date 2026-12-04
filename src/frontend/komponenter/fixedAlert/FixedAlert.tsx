@@ -3,10 +3,13 @@ import type { FC } from 'react';
 
 import { LocalAlert } from '@navikt/ds-react';
 
+import { TraceId } from '@/komponenter/feil/TraceId';
+
 type Props = LocalAlertProps & {
     width?: number;
     venstrePosisjon?: number;
     title: string;
+    traceId?: string;
     stackIndex?: number;
     onClose?: () => void;
 };
@@ -21,6 +24,7 @@ export const FixedAlert: FC<Props> = ({
     venstrePosisjon = 0,
     children,
     title,
+    traceId,
     status,
     stackIndex = 0,
     onClose,
@@ -45,8 +49,11 @@ export const FixedAlert: FC<Props> = ({
                 <LocalAlert.Title>{title}</LocalAlert.Title>
                 <LocalAlert.CloseButton onClick={onClose} />
             </LocalAlert.Header>
-            {children && (
-                <LocalAlert.Content className="flex flex-col gap-2">{children}</LocalAlert.Content>
+            {(children || traceId) && (
+                <LocalAlert.Content className="flex flex-col gap-2">
+                    {children}
+                    <TraceId traceId={traceId} />
+                </LocalAlert.Content>
             )}
         </LocalAlert>
     );

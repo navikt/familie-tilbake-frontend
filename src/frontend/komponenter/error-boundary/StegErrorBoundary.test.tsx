@@ -38,8 +38,8 @@ const lagTestbehandling = (overrides: Partial<BehandlingDto> = {}): BehandlingDt
         ...overrides,
     });
 
-const StegSomFeiler: FC = () => {
-    throw new Error('Henting av data feilet');
+const StegSomFeiler: FC<{ feil: Error }> = ({ feil }: { feil: Error }) => {
+    throw feil;
 };
 
 const TestActionBar: FC = () => {
@@ -49,7 +49,10 @@ const TestActionBar: FC = () => {
 
 const VILKÅRSVURDERING_INNHOLD = 'Vilkårsvurdering lastet uten feil';
 
-const renderStegMedFeil = (startUrl = `${BEHANDLING_URL}/foreldelse`): DataRouter => {
+const renderStegMedFeil = (
+    startUrl = `${BEHANDLING_URL}/foreldelse`,
+    feil = new Error('Henting av data feilet')
+): DataRouter => {
     const queryClient = createTestQueryClient();
     setBehandlingQueryData(queryClient, '123', lagTestbehandling());
 
@@ -78,7 +81,7 @@ const renderStegMedFeil = (startUrl = `${BEHANDLING_URL}/foreldelse`): DataRoute
                         path: 'foreldelse',
                         element: (
                             <StegErrorBoundary steg={SYNLIGE_STEG.FORELDELSE}>
-                                <StegSomFeiler />
+                                <StegSomFeiler feil={feil} />
                             </StegErrorBoundary>
                         ),
                     },
@@ -113,6 +116,16 @@ describe('StegErrorBoundary', () => {
         renderStegMedFeil();
 
         expect(await screen.findByText('Henting av data feilet')).toBeInTheDocument();
+        expect(screen.queryByText(/ID:/)).not.toBeInTheDocument();
+    });
+
+    test('viser trace-ID fra API-feilen som fikk steget til å feile', async () => {
+        const feil = Object.assign(new Error('API-kallet feilet'), {
+            response: { status: 500, data: { traceId: 'spor-123' } },
+        });
+        renderStegMedFeil(undefined, feil);
+
+        expect(await screen.findByText('ID: spor-123')).toBeInTheDocument();
     });
 
     test('burde tilby navigasjon til forrige og neste steg når steget feiler', async () => {

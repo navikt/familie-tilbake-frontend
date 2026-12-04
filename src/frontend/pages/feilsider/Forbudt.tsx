@@ -2,11 +2,14 @@ import type { FC } from 'react';
 
 import { BodyShort, Heading, Link, List, Page, VStack } from '@navikt/ds-react';
 
+import { TraceId } from '@/komponenter/feil/TraceId';
+
 type Props = {
     feilmelding?: string;
+    traceId?: string;
 };
 
-export const Forbudt: FC<Props> = ({ feilmelding }: Props) => {
+export const Forbudt: FC<Props> = ({ feilmelding, traceId }: Props) => {
     return (
         <Page.Block width="2xl" gutters className="h-screen pt-20 md:px-40 px-10">
             <VStack gap="space-16">
@@ -32,6 +35,7 @@ export const Forbudt: FC<Props> = ({ feilmelding }: Props) => {
                         </List.Item>
                     </List>
                 </VStack>
+                <TraceId traceId={traceId} />
             </VStack>
         </Page.Block>
     );

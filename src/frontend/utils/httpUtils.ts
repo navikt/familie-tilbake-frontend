@@ -38,6 +38,17 @@ export const hentHttpStatus = (error: unknown): number | undefined => {
     return undefined;
 };
 
+export const hentTraceId = (error: unknown): string | undefined => {
+    if (typeof error !== 'object' || error === null) return undefined;
+
+    const { traceId, response } = error as {
+        traceId?: unknown;
+        response?: { data?: { traceId?: unknown } };
+    };
+    const id = response?.data?.traceId ?? traceId;
+    return typeof id === 'string' && id.trim() ? id : undefined;
+};
+
 export const hentFeilmelding = (error: unknown): string | undefined => {
     if (error instanceof ApiStatusError) return error.feilmelding;
     if (typeof error !== 'object' || error === null) return undefined;

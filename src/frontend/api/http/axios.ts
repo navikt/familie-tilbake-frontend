@@ -1,6 +1,5 @@
 import type { AxiosError, AxiosStatic } from 'axios';
-import type { Error as ApiError } from '@/generated-new';
-import type { ApiRessurs, Ressurs } from '@/typer/ressurs';
+import type { ApiFeilmelding, ApiRessurs, Ressurs } from '@/typer/ressurs';
 
 import axios from 'axios';
 
@@ -17,11 +16,12 @@ type ApiRespons<T> = {
     httpStatus?: number;
 };
 
-const hentApiFeilmelding = <T>(ressurs: ApiRessurs<T>): ApiError | undefined =>
+const hentApiFeilmelding = <T>(ressurs: ApiRessurs<T>): ApiFeilmelding | undefined =>
     typeof ressurs.tittel === 'string'
         ? {
               tittel: ressurs.tittel,
               melding: ressurs.melding,
+              traceId: ressurs.traceId,
           }
         : undefined;
 

@@ -2,7 +2,13 @@ import type { FC } from 'react';
 
 import { BodyShort, Button, Heading, Link, List, Page, VStack } from '@navikt/ds-react';
 
-export const InternServerFeil: FC = () => {
+import { TraceId } from '@/komponenter/feil/TraceId';
+
+type Props = {
+    traceId?: string;
+};
+
+export const InternServerFeil: FC<Props> = ({ traceId }: Props) => {
     return (
         <Page.Block width="2xl" gutters className="h-screen pt-20 md:px-40 px-10">
             <VStack gap="space-16">
@@ -32,6 +38,7 @@ export const InternServerFeil: FC = () => {
                         </List.Item>
                     </List>
                 </VStack>
+                <TraceId traceId={traceId} />
                 <Button className="w-fit" onClick={(): void => location.reload()}>
                     Last siden på nytt
                 </Button>

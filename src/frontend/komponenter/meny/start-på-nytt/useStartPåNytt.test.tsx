@@ -95,4 +95,23 @@ describe('useStartPåNytt', () => {
         );
         expect(mockRequest).toHaveBeenCalled();
     });
+
+    test('Beholder trace-ID når API-feilen pakkes inn for feilmodalen', async () => {
+        mockRequest.mockResolvedValueOnce({
+            status: RessursStatus.Feilet,
+            frontendFeilmelding: 'Kunne ikke starte på nytt.',
+            apiFeilmelding: {
+                tittel: 'Lagring feilet',
+                melding: 'Kunne ikke starte på nytt.',
+                traceId: 'spor-123',
+            },
+            httpStatusCode: 500,
+        });
+        const { result } = renderHook(() => useStartPåNytt(), { wrapper });
+
+        await expect(result.current.mutateAsync()).rejects.toMatchObject({
+            traceId: 'spor-123',
+            status: 500,
+        });
+    });
 });

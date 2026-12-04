@@ -60,6 +60,11 @@ export const zBrevmottaker = z.object({
     personIdent: z.string(),
 });
 
+export const zBrevmottakereForDistribusjon = z.object({
+    sendTilMottaker: z.boolean(),
+    sendTilTilleggsmottaker: z.boolean(),
+});
+
 export const zBrukeruttalelse = z.object({
     uttalelsesdato: z.iso.date(),
     hvorBrukerenUttalteSeg: z.string(),
@@ -79,6 +84,7 @@ export const zDokumentType = z.enum(['VARSELBREV', 'VEDTAKSBREV']);
 export const zError = z.object({
     tittel: z.string(),
     melding: z.string(),
+    traceId: z.string(),
 });
 
 export const zFakta = z.object({
@@ -96,6 +102,10 @@ export const zFjernetPeriode = z.object({
 
 export const zForeldelse = z.object({
     begrunnelse: z.string(),
+});
+
+export const zForeslaVedtak = z.object({
+    brevmottakere: zBrevmottakereForDistribusjon.optional(),
 });
 
 export const zForhaandsvarselInfo = z.object({
@@ -309,6 +319,7 @@ export const zSection = z.object({
 
 export const zSendForhaandsvarsel = z.object({
     tekstFraSaksbehandler: z.string(),
+    brevmottakere: zBrevmottakereForDistribusjon.optional(),
 });
 
 export const zSignatur = z.object({
@@ -1371,6 +1382,8 @@ export const zBehandlingOppdaterFaktaPath = z.object({
  * The request has succeeded.
  */
 export const zBehandlingOppdaterFaktaResponse = zFaktaOmFeilutbetaling;
+
+export const zBehandlingForeslaaVedtakBody = zForeslaVedtak;
 
 export const zBehandlingForeslaaVedtakPath = z.object({
     behandlingId: z.uuid(),

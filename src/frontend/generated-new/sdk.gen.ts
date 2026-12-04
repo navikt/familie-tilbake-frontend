@@ -185,7 +185,14 @@ export const behandlingForeslaaVedtak = <ThrowOnError extends boolean = false>(
         BehandlingForeslaaVedtakResponses,
         BehandlingForeslaaVedtakErrors,
         ThrowOnError
-    >({ url: '/api/v1/behandling/{behandlingId}/foreslå-vedtak', ...options });
+    >({
+        url: '/api/v1/behandling/{behandlingId}/foreslå-vedtak',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    });
 
 export const behandlingForhandsvarsel = <ThrowOnError extends boolean = false>(
     options: Options<BehandlingForhandsvarselData, ThrowOnError>

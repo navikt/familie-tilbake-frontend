@@ -39,6 +39,7 @@ export const Fakta: FC = () => {
             visGlobalAlert({
                 title: error.response?.data?.tittel ?? 'Kunne ikke lagre fakta om feilutbetalingen',
                 message: error.response?.data?.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },

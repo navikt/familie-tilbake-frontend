@@ -47,6 +47,7 @@ export const SlåSammen: FC<Props> = ({
             visGlobalAlert({
                 title: error.response?.data.tittel ?? 'Kunne ikke slå sammen periodene',
                 message: error.response?.data.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },

@@ -847,6 +847,7 @@ describe('VedtakContainer', () => {
             apiFeilmelding: {
                 tittel: 'Kunne ikke behandle vedtaket',
                 melding: 'En teknisk feil oppstod.',
+                traceId: 'spor-123',
             },
             frontendFeilmelding: 'Alternativ frontend-feilmelding.',
         });
@@ -869,6 +870,7 @@ describe('VedtakContainer', () => {
             {
                 title: 'Kunne ikke behandle vedtaket',
                 message: 'En teknisk feil oppstod.',
+                traceId: 'spor-123',
                 status: 'error',
                 visPortenLenke: true,
             },

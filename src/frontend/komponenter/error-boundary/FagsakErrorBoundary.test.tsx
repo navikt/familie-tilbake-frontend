@@ -102,4 +102,27 @@ describe('FagsakErrorBoundary', () => {
 
         expect(screen.getByText('Fagsakinnhold')).toBeInTheDocument();
     });
+
+    test.each([401, 403, 404, 405, 500])('viser trace-ID fra API-feil med status %i', status => {
+        const Kaster = lagKomponentSomKaster(
+            Object.assign(new Error('API-kallet feilet'), {
+                response: {
+                    status,
+                    data: {
+                        tittel: 'Feil ved henting',
+                        melding: 'Kunne ikke hente data.',
+                        traceId: 'spor-123',
+                    },
+                },
+            })
+        );
+
+        render(
+            <FagsakErrorBoundary fagsystem="TS" fagsakId="123">
+                <Kaster />
+            </FagsakErrorBoundary>
+        );
+
+        expect(screen.getByText('ID: spor-123')).toBeInTheDocument();
+    });
 });

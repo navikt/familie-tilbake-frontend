@@ -54,7 +54,8 @@ export const useStartPåNytt = (): StartPåNyttHook => {
                 finnesFeilmelding
                     ? response.frontendFeilmelding
                     : 'Ukjent feil ved å sette behandling tilbake til fakta.',
-                finnesHttpStatusKode && response.httpStatusCode ? response.httpStatusCode : 500
+                finnesHttpStatusKode && response.httpStatusCode ? response.httpStatusCode : 500,
+                'apiFeilmelding' in response ? response.apiFeilmelding?.traceId : undefined
             );
         },
         onSuccess: async (response: Ressurs<string>) => {

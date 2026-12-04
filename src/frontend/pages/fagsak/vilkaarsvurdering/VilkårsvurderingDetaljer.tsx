@@ -91,6 +91,7 @@ const VilkårsvurderingDetaljerInnhold: FC<InnholdProps> = ({
             visGlobalAlert({
                 title: error.response?.data.tittel ?? 'Kunne ikke lagre vilkårsvurderingen',
                 message: error.response?.data.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },

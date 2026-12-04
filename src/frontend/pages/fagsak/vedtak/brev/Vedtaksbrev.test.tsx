@@ -240,7 +240,9 @@ describe('Vedtaksbrev', () => {
 
         test('skal vise feilmelding når dokumentinformasjonen ikke kan hentes', async () => {
             behandlingHentDokumentInfoMock.mockRejectedValue({
-                response: { data: { melding: 'Fant ikke vedtaksbrevet.' } },
+                response: {
+                    data: { melding: 'Fant ikke vedtaksbrevet.', traceId: 'spor-123' },
+                },
             });
 
             renderVedtaksbrev(
@@ -253,6 +255,7 @@ describe('Vedtaksbrev', () => {
                 await screen.findByText('Kunne ikke hente det sendte vedtaksbrevet')
             ).toBeInTheDocument();
             expect(screen.getByText('Fant ikke vedtaksbrevet.')).toBeInTheDocument();
+            expect(screen.getByText('ID: spor-123')).toBeInTheDocument();
             expect(screen.queryByRole('button', { name: /Se brevet/ })).not.toBeInTheDocument();
         });
     });

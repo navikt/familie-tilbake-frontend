@@ -4,6 +4,7 @@ import { markErrorCaptured } from '@nais/apm';
 import { Component } from 'react';
 
 import { InternServerFeil } from '@/pages/feilsider/InternServerFeil';
+import { hentTraceId } from '@/utils/httpUtils';
 
 import { rapporterRenderFeil } from './rapporterRenderFeil';
 
@@ -13,6 +14,7 @@ type Props = {
 
 type State = {
     hasError: boolean;
+    traceId?: string;
 };
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -23,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     static getDerivedStateFromError(error: Error): State {
         markErrorCaptured(error);
-        return { hasError: true };
+        return { hasError: true, traceId: hentTraceId(error) };
     }
 
     componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
@@ -31,6 +33,10 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     render(): ReactNode {
-        return this.state.hasError ? <InternServerFeil /> : this.props.children;
+        return this.state.hasError ? (
+            <InternServerFeil traceId={this.state.traceId} />
+        ) : (
+            this.props.children
+        );
     }
 }

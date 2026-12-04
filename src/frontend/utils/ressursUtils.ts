@@ -11,7 +11,7 @@ export const hentFrontendFeilmelding = <T>(ressurs: Ressurs<T>): string | undefi
 export const hentGlobalAlertFeilmelding = <T>(
     ressurs: Ressurs<T>,
     standardTittel: string
-): { title: string; message: string } | undefined => {
+): { title: string; message: string; traceId?: string } | undefined => {
     if (
         ressurs.status !== RessursStatus.Feilet &&
         ressurs.status !== RessursStatus.FunksjonellFeil &&
@@ -24,5 +24,6 @@ export const hentGlobalAlertFeilmelding = <T>(
     return {
         title: ressurs.apiFeilmelding?.tittel ?? standardTittel,
         message: ressurs.apiFeilmelding?.melding ?? ressurs.frontendFeilmelding,
+        traceId: ressurs.apiFeilmelding?.traceId,
     };
 };

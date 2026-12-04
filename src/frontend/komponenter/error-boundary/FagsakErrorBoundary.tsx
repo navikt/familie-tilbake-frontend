@@ -9,7 +9,12 @@ import { IkkeFunnet } from '@/pages/feilsider/IkkeFunnet';
 import { InternServerFeil } from '@/pages/feilsider/InternServerFeil';
 import { KravgrunnlagErSperretEllerBortfalt } from '@/pages/feilsider/KravgrunnlagetErSperretEllerBortfalt';
 import { Uautorisert } from '@/pages/feilsider/Uautorisert';
-import { hentFeilmelding, hentFeilmeldingTittelOgMelding, hentHttpStatus } from '@/utils/httpUtils';
+import {
+    hentFeilmelding,
+    hentFeilmeldingTittelOgMelding,
+    hentHttpStatus,
+    hentTraceId,
+} from '@/utils/httpUtils';
 
 import { rapporterRenderFeil } from './rapporterRenderFeil';
 
@@ -45,13 +50,19 @@ export class FagsakErrorBoundary extends Component<Props, State> {
 
     render(): ReactNode {
         if (this.state.hasError) {
+            const traceId = hentTraceId(this.state.error);
             switch (hentHttpStatus(this.state.error)) {
                 case 401:
-                    return <Uautorisert />;
+                    return <Uautorisert traceId={traceId} />;
                 case 403:
-                    return <Forbudt feilmelding={hentFeilmelding(this.state.error)} />;
+                    return (
+                        <Forbudt
+                            feilmelding={hentFeilmelding(this.state.error)}
+                            traceId={traceId}
+                        />
+                    );
                 case 404:
-                    return <IkkeFunnet />;
+                    return <IkkeFunnet traceId={traceId} />;
                 case 405: {
                     const { tittel, melding } = hentFeilmeldingTittelOgMelding(this.state.error);
                     return (
@@ -60,11 +71,12 @@ export class FagsakErrorBoundary extends Component<Props, State> {
                             fagsakId={this.props.fagsakId}
                             tittel={tittel}
                             melding={melding}
+                            traceId={traceId}
                         />
                     );
                 }
                 default:
-                    return <InternServerFeil />;
+                    return <InternServerFeil traceId={traceId} />;
             }
         }
 

@@ -16,6 +16,7 @@ import {
     behandlingHentVedtaksresultatOptions,
 } from '@/generated-new/@tanstack/react-query.gen';
 import { useActionBar } from '@/hooks/useActionBar';
+import { TraceId } from '@/komponenter/feil/TraceId';
 import { useVisGlobalAlert } from '@/stores/globalAlertStore';
 import { useStegNavigering } from '@/utils/sider';
 
@@ -37,6 +38,7 @@ export const Vedtak: FC = () => {
         data: vedtaksbrevData,
         isError: erVedtaksbrevFeil,
         isPending: lasterVedtaksbrev,
+        error: vedtaksbrevFeil,
     } = useQuery({
         ...behandlingHentVedtaksbrevOptions({ path: { behandlingId } }),
         staleTime: 0,
@@ -47,6 +49,7 @@ export const Vedtak: FC = () => {
         data: beregningsresultat,
         isError: erVedtaksresultatFeil,
         isPending: lasterVedtaksresultat,
+        error: vedtaksresultatFeil,
     } = useQuery(behandlingHentVedtaksresultatOptions({ path: { behandlingId } }));
 
     const foreslåVedtak = useMutation({
@@ -64,6 +67,7 @@ export const Vedtak: FC = () => {
             visGlobalAlert({
                 title: error.response?.data?.tittel ?? 'Kunne ikke sende til godkjenning',
                 message: error.response?.data?.melding,
+                traceId: error.response?.data?.traceId,
                 status: 'error',
             });
         },
@@ -113,18 +117,24 @@ export const Vedtak: FC = () => {
                 )}
             </section>
             {erVedtaksresultatFeil ? (
-                <InlineMessage size="small" status="error">
-                    Kunne ikke hente vedtaksresultat. Prøv å laste siden på nytt.
-                </InlineMessage>
+                <VStack gap="space-8">
+                    <InlineMessage size="small" status="error">
+                        Kunne ikke hente vedtaksresultat. Prøv å laste siden på nytt.
+                    </InlineMessage>
+                    <TraceId traceId={vedtaksresultatFeil?.response?.data?.traceId} />
+                </VStack>
             ) : lasterVedtaksresultat ? (
                 <VedtakstabellSkeleton />
             ) : (
                 beregningsresultat && <Vedtakstabell beregningsresultat={beregningsresultat} />
             )}
             {erVedtaksbrevFeil ? (
-                <InlineMessage size="small" status="error">
-                    Kunne ikke hente vedtaksbrevdata. Prøv å laste siden på nytt.
-                </InlineMessage>
+                <VStack gap="space-8">
+                    <InlineMessage size="small" status="error">
+                        Kunne ikke hente vedtaksbrevdata. Prøv å laste siden på nytt.
+                    </InlineMessage>
+                    <TraceId traceId={vedtaksbrevFeil?.response?.data?.traceId} />
+                </VStack>
             ) : lasterVedtaksbrev ? (
                 <VedtaksbrevSkeleton />
             ) : (
