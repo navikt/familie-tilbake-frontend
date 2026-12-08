@@ -57,21 +57,18 @@ Saksbehandlerapplikasjon for tilbakekreving etter folketrygdloven § 22-15. Appl
 Pakken `@nais/apm` hentes fra GitHub Packages. På en ny maskin må du konfigurere autentisering én gang:
 
 1. Opprett et **personal access token (classic)** med `read:packages` under [GitHub-tokeninnstillinger](https://github.com/settings/tokens). Autoriser tokenet for organisasjonens SSO dersom det kreves.
-2. Logg inn mot pakkeregisteret:
+2. Legg tokenet i en miljøvariabel i `~/.zshrc`:
 
-   ```bash
-   npm login --scope=@nais --auth-type=legacy --registry=https://npm.pkg.github.com
+   ```zsh
+   export GITHUB_TOKEN="DITT_GITHUB_TOKEN"
    ```
 
-3. Oppgi GitHub-brukernavnet ditt og bruk **tokenet som passord**, ikke GitHub-passordet.
+3. Last inn miljøvariabelen og konfigurer pnpm:
 
-Kommandoen lagrer innloggingen i brukerens `~/.npmrc`, som også brukes av pnpm. Ikke legg tokenet i repoets `.npmrc` eller sjekk det inn i Git.
-
-Hvis du allerede har et token med riktig tilgang i `GITHUB_TOKEN`, kan du alternativt bruke:
-
-```bash
-pnpm config set //npm.pkg.github.com/:_authToken "$GITHUB_TOKEN" --location=user
-```
+   ```zsh
+   source ~/.zshrc
+   pnpm config set //npm.pkg.github.com/:_authToken "$GITHUB_TOKEN" --location=user
+   ```
 
 I GitHub Actions brukes den innebygde `GITHUB_TOKEN` med `packages: read`.
 
