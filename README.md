@@ -48,13 +48,26 @@ Saksbehandlerapplikasjon for tilbakekreving etter folketrygdloven § 22-15. Appl
 - [Node.js](https://nodejs.org/) >= 24 (LTS)
 - [pnpm](https://pnpm.io/installation) >= 11
 - [Docker](https://www.docker.com/) eller [Colima](https://github.com/abiosoft/colima) (for Redis, Wonderwall og Texas)
-- Tilgang til NAVs GitHub Package Registry (`@navikt`-pakker)
+- Tilgang til GitHub Packages for `@nais/apm`
 
 ## Kom i gang
 
 ### 1. Installer avhengigheter
 
-Pakken `@nais/apm` hentes fra GitHub Packages. Konfigurer pnpm én gang med en GitHub PAT som har `read:packages`-tilgang. Lokalt kan den eksisterende `GITHUB_TOKEN`-variabelen brukes:
+Pakken `@nais/apm` hentes fra GitHub Packages. På en ny maskin må du konfigurere autentisering én gang:
+
+1. Opprett et **personal access token (classic)** med `read:packages` under [GitHub-tokeninnstillinger](https://github.com/settings/tokens). Autoriser tokenet for organisasjonens SSO dersom det kreves.
+2. Logg inn mot pakkeregisteret:
+
+   ```bash
+   npm login --scope=@nais --auth-type=legacy --registry=https://npm.pkg.github.com
+   ```
+
+3. Oppgi GitHub-brukernavnet ditt og bruk **tokenet som passord**, ikke GitHub-passordet.
+
+Kommandoen lagrer innloggingen i brukerens `~/.npmrc`, som også brukes av pnpm. Ikke legg tokenet i repoets `.npmrc` eller sjekk det inn i Git.
+
+Hvis du allerede har et token med riktig tilgang i `GITHUB_TOKEN`, kan du alternativt bruke:
 
 ```bash
 pnpm config set //npm.pkg.github.com/:_authToken "$GITHUB_TOKEN" --location=user
@@ -62,9 +75,13 @@ pnpm config set //npm.pkg.github.com/:_authToken "$GITHUB_TOKEN" --location=user
 
 I GitHub Actions brukes den innebygde `GITHUB_TOKEN` med `packages: read`.
 
+Installer deretter avhengighetene:
+
 ```bash
 pnpm install
 ```
+
+Får du `ERR_PNPM_FETCH_401` med «No authorization header was set» for `@nais/apm`, mangler autentiseringen mot GitHub Packages. Følg innloggingsstegene over og kjør `pnpm install` på nytt.
 
 ### 2. Sett opp miljøvariabler
 
