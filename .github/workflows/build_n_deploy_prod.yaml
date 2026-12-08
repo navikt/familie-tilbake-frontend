@@ -5,6 +5,10 @@ on:
     branches:
       - "main"
 
+concurrency:
+  group: build-n-deploy-prod
+  cancel-in-progress: false
+
 env:
   VERSION: familie-tilbake-frontend:${{ github.sha }}
 

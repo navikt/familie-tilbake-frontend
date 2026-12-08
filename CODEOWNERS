@@ -1,1 +1,7 @@
 * @navikt/tilbake
+
+# Oppdateres av Dependabot og er med vilje uten eier, slik at automerge kan godkjenne
+# Dependabot-PR-er uten review fra code owner. Se .github/workflows/dependabot-automerge.yml.
+/package.json
+/pnpm-lock.yaml
+/Dockerfile
