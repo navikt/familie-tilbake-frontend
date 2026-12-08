@@ -3,21 +3,14 @@ import type { FC } from 'react';
 import { VStack } from '@navikt/ds-react';
 
 import { useBehandling } from '@/context/BehandlingContext';
-import { useFagsak } from '@/context/FagsakContext';
-import { zHovedmottakerAdresse } from '@/generated-new/zod.gen';
 
-import { MottakerBoks } from './brevmottakere/MottakerBoks';
+import { Brevmottakere } from './brevmottakere/Brevmottakere';
 import { Faktaboks } from './Faktaboks';
 import { Revurderingsboks } from './Revurderingsboks';
 import { VenterPåKravgrunnlagBoks } from './VenterPåKravgrunnlagBoks';
 
 export const Detaljer: FC = () => {
     const { behandlingsårsakstype, kanEndres, tilbakekrevingRevurdering, venter } = useBehandling();
-    const { brevmottakere } = useFagsak();
-    // Fagsaken kommer fra @/generated, der diskriminatorverdiene er feil (f.eks. `NorskAdresseDto`).
-    // Backend sender verdiene fra kontraktene, så vi validerer mot generated-new.
-    // TODO: Fjernes når fagsaken hentes fra generated-new.
-    const hovedmottaker = zHovedmottakerAdresse.safeParse(brevmottakere?.hovedmottaker).data;
 
     return (
         <VStack gap="space-24">
@@ -32,7 +25,7 @@ export const Detaljer: FC = () => {
                 />
             )}
             <Faktaboks />
-            <MottakerBoks hovedmottaker={hovedmottaker} />
+            <Brevmottakere />
         </VStack>
     );
 };

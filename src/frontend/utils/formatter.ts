@@ -14,6 +14,9 @@ const erOrgNr = (orgNr: string): boolean => {
     return kunSiffer(orgNr) && orgNr.length === 9;
 };
 
+export const formatterOrgNummer = (orgNummer: string): string =>
+    orgNummer.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+
 export const formaterIdent = (personIdent: string, ukjentTekst = 'Ukjent id'): string => {
     if (personIdent === '') {
         return ukjentTekst;
@@ -22,7 +25,7 @@ export const formaterIdent = (personIdent: string, ukjentTekst = 'Ukjent id'): s
     return erPersonId(personIdent)
         ? `${personIdent.slice(0, 6)} ${personIdent.slice(6, personIdent.length)}`
         : erOrgNr(personIdent)
-          ? `${personIdent.slice(0, 3)} ${personIdent.slice(3, 6)} ${personIdent.slice(6, 9)}`
+          ? formatterOrgNummer(personIdent)
           : ukjentTekst;
 };
 

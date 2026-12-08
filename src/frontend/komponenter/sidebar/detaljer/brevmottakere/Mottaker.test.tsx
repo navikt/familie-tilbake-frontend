@@ -9,7 +9,7 @@ import { expectTypeOf } from 'vitest';
 import { FagsakContext } from '@/context/FagsakContext';
 import { lagFagsak } from '@/testdata/fagsakFactory';
 
-import { MottakerBoks } from './MottakerBoks';
+import { Mottaker } from './Mottaker';
 
 vi.mock(import('@/utils'), async importOriginal => {
     const actual = await importOriginal();
@@ -46,12 +46,12 @@ const renderBrukerInformasjon = (
                 institusjon: institusjon ? baseInstitusjon(institusjon) : undefined,
             })}
         >
-            <MottakerBoks hovedmottaker={hovedmottaker} />
+            <Mottaker hovedmottaker={hovedmottaker} />
         </FagsakContext>
     );
 };
 
-describe('MottakerBoks', () => {
+describe('Mottaker', () => {
     test('Viser heading', () => {
         renderBrukerInformasjon();
         expect(screen.getByRole('heading', { name: 'Mottaker' })).toBeInTheDocument();
