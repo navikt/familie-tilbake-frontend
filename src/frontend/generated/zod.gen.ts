@@ -223,11 +223,11 @@ export const zFullmektigMottakerDto = z.object({
     mottakerType: z.string(),
 });
 
-export const zHovedmottakerAddresseDto = z.object({
+export const zHovedmottakerAdresseDto = z.object({
     adressetype: z.string(),
 });
 
-export const zFregAdresseDto = zHovedmottakerAddresseDto.and(
+export const zFregAdresseDto = zHovedmottakerAdresseDto.and(
     z.object({
         adressetype: z.literal('FregAdresseDto'),
     })
@@ -1047,6 +1047,8 @@ export const zForeslåVedtakStegEntity = z.object({
     id: z.uuid(),
     behandlingRef: z.uuid(),
     vurdert: z.boolean(),
+    sendVedtaksbrevTilMottaker: z.boolean().nullish(),
+    sendVedtaksbrevTilTilleggsmottaker: z.boolean().nullish(),
     tilbakeført: zTilbakeførtEnum.optional(),
 });
 

@@ -92,7 +92,7 @@ export type Brevmottaker = {
 };
 
 export type Brevmottakere = {
-    hovedmottaker: HovedmottakerAddresse;
+    hovedmottaker: HovedmottakerAdresse;
     tilleggsmottaker: Tilleggsmottaker | null;
 };
 
@@ -340,15 +340,15 @@ export type HovedavsnittVarselbrev = {
     innhold: Array<string>;
 };
 
-export type HovedmottakerAddresse =
+export type HovedmottakerAdresse =
     | ({
-          addressetype: 'freg';
+          adressetype: 'freg';
       } & FregAdresse)
     | ({
-          addressetype: 'norsk';
+          adressetype: 'norsk';
       } & NorskAdresse)
     | ({
-          addressetype: 'utenlandsk';
+          adressetype: 'utenlandsk';
       } & UtenlandskAdresse);
 
 export type IkkeAktuelt = {
@@ -924,7 +924,7 @@ export type BeregningsresultatsperiodeWritable = {
 };
 
 export type BrevmottakereWritable = {
-    hovedmottaker: HovedmottakerAddresse;
+    hovedmottaker: HovedmottakerAdresse;
     tilleggsmottaker: TilleggsmottakerWritable | null;
 };
 
@@ -2220,7 +2220,7 @@ export type BrevmottakerLeggTilTilleggsmottakerResponse =
     BrevmottakerLeggTilTilleggsmottakerResponses[keyof BrevmottakerLeggTilTilleggsmottakerResponses];
 
 export type BrevmottakerEndreHovedmottakerData = {
-    body: HovedmottakerAddresse;
+    body: HovedmottakerAdresse;
     path: {
         tilbakekrevingId: string;
     };
@@ -2246,7 +2246,7 @@ export type BrevmottakerEndreHovedmottakerResponses = {
     /**
      * The request has succeeded.
      */
-    200: HovedmottakerAddresse;
+    200: HovedmottakerAdresse;
 };
 
 export type BrevmottakerEndreHovedmottakerResponse =

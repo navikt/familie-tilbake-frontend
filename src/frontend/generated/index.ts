@@ -360,7 +360,7 @@ export type {
     HistorikkEntityUuidKravHendelseEntityKravHendelse,
     HistorikkinnslagDto,
     HistorikkReferanseEntityUuid,
-    HovedmottakerAddresseDto,
+    HovedmottakerAdresseDto,
     Info,
     InformasjonsbrevEntity,
     InnloggetRolleEnum,

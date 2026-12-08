@@ -248,6 +248,8 @@ export type ForeslåVedtakStegEntity = {
     id: string;
     behandlingRef: string;
     vurdert: boolean;
+    sendVedtaksbrevTilMottaker?: boolean | null;
+    sendVedtaksbrevTilTilleggsmottaker?: boolean | null;
     tilbakeført?: TilbakeførtEnum;
 };
 
@@ -907,7 +909,7 @@ export type FagsakDto = {
     fagsakBehandlingUrl?: string | null;
 };
 
-export type FregAdresseDto = Omit<HovedmottakerAddresseDto, 'adressetype'> & {
+export type FregAdresseDto = Omit<HovedmottakerAdresseDto, 'adressetype'> & {
     adressetype: 'FregAdresseDto';
 };
 
@@ -929,7 +931,7 @@ export type FullmektigMottakerDto = {
     mottakerType: string;
 };
 
-export type HovedmottakerAddresseDto = {
+export type HovedmottakerAdresseDto = {
     adressetype: string;
 };
 

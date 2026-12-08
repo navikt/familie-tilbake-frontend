@@ -276,7 +276,7 @@ export type {
     HovedavsnittUpdate,
     HovedavsnittVarselbrev,
     HovedavsnittWritable,
-    HovedmottakerAddresse,
+    HovedmottakerAdresse,
     IkkeAktuelt,
     IkkeAktueltWritable,
     IkkeVurdert,

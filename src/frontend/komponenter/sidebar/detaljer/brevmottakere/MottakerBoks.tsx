@@ -1,11 +1,14 @@
 import type { FC } from 'react';
 import type { KjønnEnum } from '@/generated';
+import type { HovedmottakerAdresse } from '@/generated-new';
 
 import { CopyButton, Heading, Tag } from '@navikt/ds-react';
 
 import { useFagsak } from '@/context/FagsakContext';
 import { formatterDatostring, hentAlder } from '@/utils';
 import { Hendelser, Sporingskontekst, sporHendelse } from '@/utils/sporing';
+
+import { Adressefelt } from './Adressefelt';
 
 const erDNummer = (personIdent: string): boolean => personIdent.charAt(0) > '3';
 
@@ -27,7 +30,11 @@ const mapKjønn = (kjønn: KjønnEnum): string => {
     }
 };
 
-export const MottakerBoks: FC = () => {
+type Props = {
+    hovedmottaker?: HovedmottakerAdresse;
+};
+
+export const MottakerBoks: FC<Props> = ({ hovedmottaker }: Props) => {
     const { bruker, institusjon } = useFagsak();
 
     return (
@@ -43,7 +50,7 @@ export const MottakerBoks: FC = () => {
                     <dt>Navn</dt>
                     <dd>{bruker.navn}</dd>
                 </div>
-
+                {hovedmottaker && <Adressefelt {...hovedmottaker} />}
                 {bruker.fødselsdato && (
                     <div className="flex flex-col gap-1 col-start-1">
                         <dt className=" text-ax-text-neutral-subtle">Alder</dt>

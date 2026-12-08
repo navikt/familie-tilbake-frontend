@@ -1,6 +1,10 @@
+import type { ComponentProps } from 'react';
 import type { FrontendBrukerDto, InstitusjonDto } from '@/generated';
+import type { HovedmottakerAdresse } from '@/generated-new';
+import type { Adressefelt } from './Adressefelt';
 
 import { render, screen } from '@testing-library/react';
+import { expectTypeOf } from 'vitest';
 
 import { FagsakContext } from '@/context/FagsakContext';
 import { lagFagsak } from '@/testdata/fagsakFactory';
@@ -32,7 +36,8 @@ const baseInstitusjon = (override: Partial<InstitusjonDto> = {}): InstitusjonDto
 
 const renderBrukerInformasjon = (
     bruker: Partial<FrontendBrukerDto> | null = null,
-    institusjon: Partial<InstitusjonDto> | null = null
+    institusjon: Partial<InstitusjonDto> | null = null,
+    hovedmottaker?: HovedmottakerAdresse
 ): void => {
     render(
         <FagsakContext
@@ -41,7 +46,7 @@ const renderBrukerInformasjon = (
                 institusjon: institusjon ? baseInstitusjon(institusjon) : undefined,
             })}
         >
-            <MottakerBoks />
+            <MottakerBoks hovedmottaker={hovedmottaker} />
         </FagsakContext>
     );
 };
@@ -55,6 +60,76 @@ describe('MottakerBoks', () => {
     test('Viser navn', () => {
         renderBrukerInformasjon({ navn: 'Kari Saksbehandler' });
         expect(screen.getByText('Kari Saksbehandler')).toBeInTheDocument();
+    });
+
+    test('Viser info-tag for adresse fra Folkeregisteret', () => {
+        renderBrukerInformasjon(null, null, { adressetype: 'freg' });
+
+        expect(screen.getByText('Adresse fra Folkeregisteret')).toHaveAttribute(
+            'data-color',
+            'info'
+        );
+        expect(screen.getByText('Adresse', { selector: 'dt' })).toBeInTheDocument();
+        expect(screen.queryByText('Land', { selector: 'dt' })).not.toBeInTheDocument();
+    });
+
+    test('Viser norsk adresse', () => {
+        renderBrukerInformasjon(null, null, {
+            adressetype: 'norsk',
+            gate: 'Storgata 1',
+            postnummer: '0123',
+        });
+
+        expect(screen.getByText('Storgata 1, 0123', { selector: 'dd' })).toBeInTheDocument();
+        expect(screen.queryByText('Land', { selector: 'dt' })).not.toBeInTheDocument();
+        expect(screen.queryByText('Adresse fra Folkeregisteret')).not.toBeInTheDocument();
+    });
+
+    test('Viser utenlandsk adresse og land', () => {
+        renderBrukerInformasjon(null, null, {
+            adressetype: 'utenlandsk',
+            adresse: 'Storgatan 2\n123 45 Stockholm',
+            land: 'SE',
+        });
+
+        expect(screen.getByText('Storgatan 2 123 45 Stockholm')).toHaveClass('whitespace-pre-line');
+        expect(screen.getByText('Land', { selector: 'dt' })).toBeInTheDocument();
+        expect(screen.getByText('Sverige', { selector: 'dd' })).toBeInTheDocument();
+        expect(screen.queryByText('Adresse fra Folkeregisteret')).not.toBeInTheDocument();
+    });
+
+    test('Tillater ikke adressefelter fra andre adressetyper', () => {
+        type AdresseProps = ComponentProps<typeof Adressefelt>;
+
+        expectTypeOf<{
+            adressetype: 'freg';
+            gate: string;
+            postnummer: string;
+        }>().not.toExtend<AdresseProps>();
+        expectTypeOf<{
+            adressetype: 'freg';
+            adresse: string;
+            land: string;
+        }>().not.toExtend<AdresseProps>();
+        expectTypeOf<{
+            adressetype: 'norsk';
+            gate: string;
+            postnummer: string;
+            adresse: string;
+        }>().not.toExtend<AdresseProps>();
+        expectTypeOf<{
+            adressetype: 'utenlandsk';
+            adresse: string;
+            land: string;
+            postnummer: string;
+        }>().not.toExtend<AdresseProps>();
+    });
+
+    test('Skjuler adresse når hovedmottaker mangler', () => {
+        renderBrukerInformasjon();
+
+        expect(screen.queryByText('Adresse', { selector: 'dt' })).not.toBeInTheDocument();
+        expect(screen.queryByText('Adresse fra Folkeregisteret')).not.toBeInTheDocument();
     });
 
     test('Viser alder', () => {

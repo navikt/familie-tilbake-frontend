@@ -556,20 +556,20 @@ export const zUtenlandskAdresse = z.object({
     adresse: z.string(),
 });
 
-export const zHovedmottakerAddresse = z.union([
+export const zHovedmottakerAdresse = z.union([
     z
         .object({
-            addressetype: z.literal('freg'),
+            adressetype: z.literal('freg'),
         })
         .and(zFregAdresse),
     z
         .object({
-            addressetype: z.literal('norsk'),
+            adressetype: z.literal('norsk'),
         })
         .and(zNorskAdresse),
     z
         .object({
-            addressetype: z.literal('utenlandsk'),
+            adressetype: z.literal('utenlandsk'),
         })
         .and(zUtenlandskAdresse),
 ]);
@@ -754,7 +754,7 @@ export const zTilleggsmottaker = z.discriminatedUnion('tilleggsmottakerType', [
 ]);
 
 export const zBrevmottakere = z.object({
-    hovedmottaker: zHovedmottakerAddresse,
+    hovedmottaker: zHovedmottakerAdresse,
     tilleggsmottaker: zTilleggsmottaker.nullable(),
 });
 
@@ -1304,7 +1304,7 @@ export const zTilleggsmottakerWritable = z.discriminatedUnion('tilleggsmottakerT
 ]);
 
 export const zBrevmottakereWritable = z.object({
-    hovedmottaker: zHovedmottakerAddresse,
+    hovedmottaker: zHovedmottakerAdresse,
     tilleggsmottaker: zTilleggsmottakerWritable.nullable(),
 });
 
@@ -1618,7 +1618,7 @@ export const zBrevmottakerLeggTilTilleggsmottakerPath = z.object({
  */
 export const zBrevmottakerLeggTilTilleggsmottakerResponse = zTilleggsmottaker;
 
-export const zBrevmottakerEndreHovedmottakerBody = zHovedmottakerAddresse;
+export const zBrevmottakerEndreHovedmottakerBody = zHovedmottakerAdresse;
 
 export const zBrevmottakerEndreHovedmottakerPath = z.object({
     tilbakekrevingId: z.string(),
@@ -1627,7 +1627,7 @@ export const zBrevmottakerEndreHovedmottakerPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zBrevmottakerEndreHovedmottakerResponse = zHovedmottakerAddresse;
+export const zBrevmottakerEndreHovedmottakerResponse = zHovedmottakerAdresse;
 
 export const zBrevmottakerSlettBrevmottakerPath = z.object({
     tilbakekrevingId: z.string(),
