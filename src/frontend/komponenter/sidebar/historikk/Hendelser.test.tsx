@@ -105,7 +105,7 @@ describe('Hendelser', () => {
         );
 
         const dokumentlenke = screen.getByRole('link', {
-            name: 'Åpne dokument: Varsel sendt (åpnes i ny fane)',
+            name: 'Åpne dokumentet: Varsel sendt (åpnes i ny fane)',
         });
         expect(dokumentlenke).toHaveAttribute(
             'href',
