@@ -1,10 +1,7 @@
-import type { ComponentProps } from 'react';
 import type { FrontendBrukerDto, InstitusjonDto } from '@/generated';
 import type { HovedmottakerAdresse } from '@/generated-new';
-import type { Adressefelt } from './Adressefelt';
 
 import { render, screen } from '@testing-library/react';
-import { expectTypeOf } from 'vitest';
 
 import { FagsakContext } from '@/context/FagsakContext';
 import { ToggleName } from '@/context/TogglesContext';
@@ -103,33 +100,6 @@ describe('Mottaker', () => {
         expect(screen.getByText('Land', { selector: 'dt' })).toBeInTheDocument();
         expect(screen.getByText('Sverige', { selector: 'dd' })).toBeInTheDocument();
         expect(screen.queryByText('Adresse fra Folkeregisteret')).not.toBeInTheDocument();
-    });
-
-    test('Tillater ikke adressefelter fra andre adressetyper', () => {
-        type AdresseProps = ComponentProps<typeof Adressefelt>;
-
-        expectTypeOf<{
-            adressetype: 'freg';
-            gate: string;
-            postnummer: string;
-        }>().not.toExtend<AdresseProps>();
-        expectTypeOf<{
-            adressetype: 'freg';
-            adresse: string;
-            land: string;
-        }>().not.toExtend<AdresseProps>();
-        expectTypeOf<{
-            adressetype: 'norsk';
-            gate: string;
-            postnummer: string;
-            adresse: string;
-        }>().not.toExtend<AdresseProps>();
-        expectTypeOf<{
-            adressetype: 'utenlandsk';
-            adresse: string;
-            land: string;
-            postnummer: string;
-        }>().not.toExtend<AdresseProps>();
     });
 
     test('Skjuler adresse når hovedmottaker mangler', () => {

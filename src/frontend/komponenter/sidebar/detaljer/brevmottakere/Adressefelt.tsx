@@ -1,31 +1,11 @@
 import type { FC } from 'react';
+import type { HovedmottakerAdresse } from '@/generated-new';
 
 import { Tag, VStack } from '@navikt/ds-react';
 
 import { norskLandnavn } from '@/utils/land';
 
-type Props =
-    | {
-          adressetype: 'freg';
-          gate?: never;
-          postnummer?: never;
-          adresse?: never;
-          land?: never;
-      }
-    | {
-          adressetype: 'norsk';
-          gate: string;
-          postnummer: string;
-          adresse?: never;
-          land?: never;
-      }
-    | {
-          adressetype: 'utenlandsk';
-          adresse: string;
-          land: string;
-          gate?: never;
-          postnummer?: never;
-      };
+type Props = HovedmottakerAdresse;
 
 export const Adressefelt: FC<Props> = (props: Props) => {
     return (
