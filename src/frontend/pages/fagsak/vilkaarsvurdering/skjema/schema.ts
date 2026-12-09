@@ -14,7 +14,7 @@ const tekst = z.string().catch('');
 const tekstliste = z.array(z.string()).catch([]);
 
 const valgSchema = z
-    .enum(['forsto_eller_burde_forstått', 'forårsaket_av_mottaker', 'god_tro', ''])
+    .enum(['forsto_eller_burde_forstått', 'forårsaket_av_mottaker', 'god_tro', 'foreldet', ''])
     .catch('');
 
 const forståelseValgSchema = z.enum(['forsto', 'burdeForstått', '']).catch('');

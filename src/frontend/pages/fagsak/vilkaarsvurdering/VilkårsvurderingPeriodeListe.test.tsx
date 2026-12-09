@@ -92,6 +92,28 @@ describe('VilkårsvurderingPeriodeListe', () => {
         expect(screen.queryByText('Full tilbakekreving')).not.toBeInTheDocument();
     });
 
+    test('burde ikke vise resultatetiketten for en foreldet periode', () => {
+        renderListe([lagPeriode({ vurdering: 'FORELDET', resultat: 'INGEN_TILBAKEKREVING' })]);
+
+        expect(screen.getByText('Foreldet')).toBeInTheDocument();
+        expect(screen.queryByText('Ingen tilbakekreving')).not.toBeInTheDocument();
+        expect(screen.getByRole('button')).not.toHaveAccessibleName(/Resultat:/);
+    });
+
+    test('burde vise varseltrekant foran feilutbetalt beløp for en foreldet periode', () => {
+        renderListe([lagPeriode({ vurdering: 'FORELDET' })]);
+
+        const beløp = screen.getByText(/Feilutbetalt:/);
+        expect(beløp.firstElementChild?.tagName).toBe('svg');
+        expect(beløp.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    test('burde ikke vise varseltrekant ved beløpet for andre perioder over fire ganger rettsgebyret', () => {
+        renderListe([lagPeriode({ vurdering: 'GOD_TRO' })]);
+
+        expect(screen.getByText(/Feilutbetalt:/).querySelector('svg')).not.toBeInTheDocument();
+    });
+
     test('burde markere den valgte perioden med aria-pressed', () => {
         const valgtPeriode = lagPeriode({ id: 'april', fom: '01.04.2024' });
         renderListe([lagPeriode({ id: 'mars' }), valgtPeriode], valgtPeriode.id);
@@ -120,6 +142,29 @@ describe('VilkårsvurderingPeriodeListe', () => {
         await userEvent.click(screen.getAllByRole('button')[1]);
 
         expect(setValgtPeriodeId).toHaveBeenCalledExactlyOnceWith('april');
+    });
+
+    test('burde deaktivere foreldede periodekort og ikke velge dem ved klikk', async () => {
+        const setValgtPeriodeId = vi.fn();
+        renderListe([lagPeriode({ vurdering: 'FORELDET' })], undefined, setValgtPeriodeId);
+
+        const kort = screen.getByRole('button', { name: /Vurdering: Foreldet/ });
+        expect(kort).toBeDisabled();
+
+        await userEvent.click(kort);
+
+        expect(setValgtPeriodeId).not.toHaveBeenCalled();
+    });
+
+    test('burde hoppe over foreldede periodekort ved tastaturnavigasjon', async () => {
+        renderListe([
+            lagPeriode({ id: 'foreldet', vurdering: 'FORELDET' }),
+            lagPeriode({ id: 'aktiv', vurdering: 'IKKE_VURDERT' }),
+        ]);
+
+        await userEvent.tab();
+
+        expect(screen.getByRole('button', { name: /Vurdering: Ikke vurdert/ })).toHaveFocus();
     });
 
     test('burde vise rettslig grunnlag når det finnes', () => {

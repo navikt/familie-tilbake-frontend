@@ -25,6 +25,8 @@ export const utledVurdering = (valg: VilkaarsvurderingValg): Vurderingsstatus =>
                 default:
                     return 'IKKE_VURDERT';
             }
+        case 'foreldet':
+            return 'FORELDET';
         case 'ikke_vurdert':
         default:
             return 'IKKE_VURDERT';

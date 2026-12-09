@@ -828,6 +828,10 @@ export type Vilkaarsvurdering = {
     tilbakeført?: ArsakTilTilbakeforing;
 };
 
+export type VilkaarsvurderingForeldet = {
+    [key: string]: unknown;
+};
+
 export type VilkaarsvurderingIkkeVurdert = {
     [key: string]: unknown;
 };
@@ -844,7 +848,10 @@ export type VilkaarsvurderingValg =
       } & ForstoEllerBurdeForstaatt)
     | ({
           vurdering: 'ikke_vurdert';
-      } & VilkaarsvurderingIkkeVurdert);
+      } & VilkaarsvurderingIkkeVurdert)
+    | ({
+          vurdering: 'foreldet';
+      } & VilkaarsvurderingForeldet);
 
 export type Vurdering = {
     årsak: Fritekst | null;
@@ -1242,7 +1249,10 @@ export type VilkaarsvurderingValgWritable =
       } & ForstoEllerBurdeForstaattWritable)
     | ({
           vurdering: 'ikke_vurdert';
-      } & VilkaarsvurderingIkkeVurdert);
+      } & VilkaarsvurderingIkkeVurdert)
+    | ({
+          vurdering: 'foreldet';
+      } & VilkaarsvurderingForeldet);
 
 export type BehandlingHentBehandlingData = {
     body?: never;

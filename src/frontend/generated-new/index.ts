@@ -378,6 +378,7 @@ export type {
     Vilkaarsperiode,
     VilkaarsperiodeWritable,
     Vilkaarsvurdering,
+    VilkaarsvurderingForeldet,
     VilkaarsvurderingIkkeVurdert,
     VilkaarsvurderingValg,
     VilkaarsvurderingValgWritable,

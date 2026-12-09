@@ -84,11 +84,11 @@ const lagSvar = <T,>(data: T): AxiosResponse<T> => ({
     config: { headers: new AxiosHeaders() },
 });
 
-const renderVilkårsvurdering = (): void => {
+const renderVilkårsvurdering = (vilkår: Vilkaar = lagVilkår(tidligereValg)): void => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(
         behandlingVilkaarsvurderingQueryKey({ path: { behandlingId: BEHANDLING_ID } }),
-        lagVilkår(tidligereValg)
+        vilkår
     );
 
     const router = createMemoryRouter(
@@ -123,6 +123,63 @@ describe('Vilkårsvurdering', () => {
         user = userEvent.setup();
         hentVilkårsvurderingMock.mockReset();
         lagreVilkårsvurderingMock.mockReset();
+    });
+
+    test.each([1, 2])(
+        'viser melding i høyre panel når alle de %i periodene er foreldet',
+        antallPerioder => {
+            const vilkår = lagVilkår({ vurdering: 'foreldet' });
+            vilkår.vilkårsperioder = Array.from({ length: antallPerioder }, (_, indeks) => ({
+                ...vilkår.vilkårsperioder[0],
+                vilkårsvurdering: {
+                    ...vilkår.vilkårsperioder[0].vilkårsvurdering,
+                    id: indeks === 0 ? PERIODE_ID : `periode-${indeks + 1}`,
+                },
+            }));
+
+            renderVilkårsvurdering(vilkår);
+
+            expect(
+                screen.getByRole('region', { name: 'Vilkårsvurdering for foreldede perioder' })
+            ).toHaveTextContent('Det finnes ingen perioder å vurdere fordi de er foreldet.');
+            expect(
+                screen.getByRole('heading', { level: 2, name: 'Alle periodene er foreldet' })
+            ).toBeInTheDocument();
+            expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /Lagre/ })).not.toBeInTheDocument();
+        }
+    );
+
+    test('viser ikke melding om foreldelse når bare noen perioder er foreldet', () => {
+        const vilkår = lagVilkår(tidligereValg);
+        const foreldetPeriode = lagVilkår({ vurdering: 'foreldet' }).vilkårsperioder[0];
+        vilkår.vilkårsperioder.push({
+            ...foreldetPeriode,
+            vilkårsvurdering: {
+                ...foreldetPeriode.vilkårsvurdering,
+                id: 'foreldet-periode',
+            },
+        });
+
+        renderVilkårsvurdering(vilkår);
+
+        expect(
+            screen.queryByRole('heading', { name: 'Alle periodene er foreldet' })
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByRole('region', {
+                name: 'Vilkårsvurdering for periode 01.01.2023 til 31.12.2023',
+            })
+        ).toBeInTheDocument();
+    });
+
+    test('viser ikke melding om foreldelse når det ikke finnes perioder', () => {
+        renderVilkårsvurdering({ ...lagVilkår(tidligereValg), vilkårsperioder: [] });
+
+        expect(
+            screen.queryByRole('heading', { name: 'Alle periodene er foreldet' })
+        ).not.toBeInTheDocument();
     });
 
     test('viser perioden som ikke vurdert når saksbehandler starter vurderingen på nytt', async () => {

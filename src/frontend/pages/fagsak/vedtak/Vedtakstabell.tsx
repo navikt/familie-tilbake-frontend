@@ -93,7 +93,10 @@ export const Vedtakstabell: FC<Props> = ({ beregningsresultat }: Props) => {
                                 </Table.DataCell>
                                 <Table.DataCell>
                                     <Tag
-                                        variant="moderate"
+                                        variant={
+                                            vurderingstag[vurderingsmapper[periode.vurdering]]
+                                                .variant ?? 'moderate'
+                                        }
                                         size="small"
                                         className="w-fit"
                                         data-color={

@@ -7,7 +7,8 @@ import type {
 import type { Options } from '@/generated-new/client';
 import type { Vilkårsperiode } from './typer';
 
-import { Heading, HStack, InlineMessage, VStack } from '@navikt/ds-react';
+import { InformationSquareIcon } from '@navikt/aksel-icons';
+import { Heading, HStack, InfoCard, InlineMessage, VStack } from '@navikt/ds-react';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
@@ -71,6 +72,8 @@ export const Vilkårsvurdering: FC = () => {
     );
 
     const { valgtPeriode, setValgtPeriodeId } = usePeriodeIUrl(perioder);
+    const allePerioderErForeldet =
+        perioder.length > 0 && perioder.every(periode => periode.vurdering === 'FORELDET');
 
     const invalidererVilkårsvurderingOgResultat = (): void => {
         queryClient.invalidateQueries({
@@ -147,7 +150,21 @@ export const Vilkårsvurdering: FC = () => {
                     valgtPeriodeId={valgtPeriode?.id}
                     setValgtPeriodeId={setValgtPeriodeId}
                 />
-                {valgtPeriode && (
+                {allePerioderErForeldet ? (
+                    <section
+                        className="flex-2 min-h-0 p-4 border rounded-xl border-ax-border-brand-blue-subtle"
+                        aria-label="Vilkårsvurdering for foreldede perioder"
+                    >
+                        <InfoCard data-color="info" size="small">
+                            <InfoCard.Header icon={<InformationSquareIcon aria-hidden />}>
+                                <InfoCard.Title as="h2">Alle periodene er foreldet</InfoCard.Title>
+                            </InfoCard.Header>
+                            <InfoCard.Content>
+                                Det finnes ingen perioder å vurdere fordi de er foreldet.
+                            </InfoCard.Content>
+                        </InfoCard>
+                    </section>
+                ) : valgtPeriode ? (
                     <VilkårsvurderingLesedataProvider
                         momenterSærligeGrunner={vilkår.momenterSærligeGrunner}
                         momenterReduksjonGodTro={vilkår.momenterReduksjonGodTro}
@@ -161,7 +178,7 @@ export const Vilkårsvurdering: FC = () => {
                             markerStartetPåNytt={markerStartetPåNytt}
                         />
                     </VilkårsvurderingLesedataProvider>
-                )}
+                ) : null}
             </div>
         </VStack>
     );
