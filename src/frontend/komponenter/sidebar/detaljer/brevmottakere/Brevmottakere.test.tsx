@@ -2,7 +2,9 @@ import type { Tilleggsmottaker } from '@/generated-new';
 
 import { render, screen, within } from '@testing-library/react';
 
+import { ToggleName } from '@/context/TogglesContext';
 import { lagFagsak } from '@/testdata/fagsakFactory';
+import { TestTogglesProvider } from '@/testdata/togglesContextFactory';
 
 import { Brevmottakere } from './Brevmottakere';
 
@@ -10,7 +12,10 @@ const { hentFagsak } = vi.hoisted(() => ({ hentFagsak: vi.fn() }));
 
 vi.mock('@/context/FagsakContext', () => ({ useFagsak: hentFagsak }));
 
-const renderBrevmottakere = (tilleggsmottaker?: Tilleggsmottaker | null): void => {
+const renderBrevmottakere = (
+    tilleggsmottaker?: Tilleggsmottaker | null,
+    brevmottakerePåskrudd = true
+): void => {
     hentFagsak.mockReturnValue({
         ...lagFagsak(),
         brevmottakere:
@@ -26,7 +31,11 @@ const renderBrevmottakere = (tilleggsmottaker?: Tilleggsmottaker | null): void =
                   },
     });
 
-    render(<Brevmottakere />);
+    render(
+        <TestTogglesProvider påskrudde={brevmottakerePåskrudd ? [ToggleName.Brevmottakere] : []}>
+            <Brevmottakere />
+        </TestTogglesProvider>
+    );
 };
 
 describe('Brevmottakere', () => {

@@ -7,7 +7,9 @@ import { render, screen } from '@testing-library/react';
 import { expectTypeOf } from 'vitest';
 
 import { FagsakContext } from '@/context/FagsakContext';
+import { ToggleName } from '@/context/TogglesContext';
 import { lagFagsak } from '@/testdata/fagsakFactory';
+import { TestTogglesProvider } from '@/testdata/togglesContextFactory';
 
 import { Mottaker } from './Mottaker';
 
@@ -37,7 +39,8 @@ const baseInstitusjon = (override: Partial<InstitusjonDto> = {}): InstitusjonDto
 const renderBrukerInformasjon = (
     bruker: Partial<FrontendBrukerDto> | null = null,
     institusjon: Partial<InstitusjonDto> | null = null,
-    hovedmottaker?: HovedmottakerAdresse
+    hovedmottaker?: HovedmottakerAdresse,
+    brevmottakerePåskrudd = true
 ): void => {
     render(
         <FagsakContext
@@ -46,7 +49,11 @@ const renderBrukerInformasjon = (
                 institusjon: institusjon ? baseInstitusjon(institusjon) : undefined,
             })}
         >
-            <Mottaker hovedmottaker={hovedmottaker} />
+            <TestTogglesProvider
+                påskrudde={brevmottakerePåskrudd ? [ToggleName.Brevmottakere] : []}
+            >
+                <Mottaker hovedmottaker={hovedmottaker} />
+            </TestTogglesProvider>
         </FagsakContext>
     );
 };

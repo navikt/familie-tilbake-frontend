@@ -5,6 +5,7 @@ import type { HovedmottakerAdresse } from '@/generated-new';
 import { CopyButton, Tag } from '@navikt/ds-react';
 
 import { useFagsak } from '@/context/FagsakContext';
+import { ToggleName, useToggle } from '@/context/TogglesContext';
 import { formatterDatostring, hentAlder } from '@/utils';
 import { formatterOrgNummer } from '@/utils/formatter';
 import { Hendelser, Sporingskontekst, sporHendelse } from '@/utils/sporing';
@@ -35,14 +36,14 @@ type Props = {
 
 export const Mottaker: FC<Props> = ({ hovedmottaker }: Props) => {
     const { bruker, institusjon } = useFagsak();
-
+    const brevmottakerePåskrudd = useToggle(ToggleName.Brevmottakere);
     return (
         <BrevmottakerBoks tittel="Mottaker">
             <div className="flex flex-col gap-1 col-span-2">
                 <dt>Navn</dt>
                 <dd>{bruker.navn}</dd>
             </div>
-            {hovedmottaker && <Adressefelt {...hovedmottaker} />}
+            {hovedmottaker && brevmottakerePåskrudd && <Adressefelt {...hovedmottaker} />}
             {bruker.fødselsdato && (
                 <div className="flex flex-col gap-1 col-start-1">
                     <dt className=" text-ax-text-neutral-subtle">Alder</dt>
