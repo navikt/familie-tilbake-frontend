@@ -27,7 +27,10 @@ const resultat: Record<DelresultatEnum, PeriodeTag> = {
 
 const periodeKortAriaLabel = (periode: Vilkårsperiode): string => {
     const vurderingLabel = vurderingstag[periode.vurdering].label;
-    const resultatLabel = periode.resultat ? resultat[periode.resultat].label : undefined;
+    const resultatLabel =
+        periode.vurdering !== 'FORELDET' && periode.resultat
+            ? resultat[periode.resultat].label
+            : undefined;
     const feilutbetaltLabel = formatCurrencyNoKr(periode.feilutbetalt);
     const rettsligGrunnlagLabel =
         periode.rettsligGrunnlag.length > 0 ? periode.rettsligGrunnlag.join(', ') : undefined;
@@ -70,13 +73,14 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                 {perioder.map(periode => (
                     <li key={periode.id} className="flex min-h-11">
                         <button
+                            disabled={periode.vurdering === 'FORELDET'}
                             onClick={(): void => setValgtPeriodeId(periode.id)}
                             aria-pressed={periode.id === valgtPeriodeId}
                             aria-label={periodeKortAriaLabel(periode)}
-                            className={`w-full rounded-xl p-4 gap-2 flex flex-col text-left transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer ${
+                            className={`w-full rounded-xl p-4 gap-2 flex flex-col text-left transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 enabled:cursor-pointer disabled:cursor-default disabled:bg-ax-bg-neutral-soft ${
                                 periode.id === valgtPeriodeId
                                     ? 'border border-ax-bg-accent-strong bg-ax-bg-info-soft'
-                                    : 'border border-ax-border-brand-blue-subtle hover:border-ax-border-neutral'
+                                    : 'border border-ax-border-brand-blue-subtle enabled:hover:border-ax-border-neutral'
                             }`}
                         >
                             <HStack gap="space-8">
@@ -84,7 +88,9 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                                     content={`Vurdering: ${vurderingstag[periode.vurdering].label}`}
                                 >
                                     <Tag
-                                        variant="moderate"
+                                        variant={
+                                            vurderingstag[periode.vurdering].variant ?? 'moderate'
+                                        }
                                         size="small"
                                         className="w-fit"
                                         data-color={vurderingstag[periode.vurdering]['data-color']}
@@ -92,26 +98,35 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                                         {vurderingstag[periode.vurdering].label}
                                     </Tag>
                                 </Tooltip>
-                                {periode.vurdering !== 'IKKE_VURDERT' && (
-                                    <Tooltip
-                                        content={`Resultat: ${resultat[periode.resultat].label}`}
-                                    >
-                                        <Tag
-                                            variant="moderate"
-                                            size="small"
-                                            className="w-fit"
-                                            data-color={resultat[periode.resultat]['data-color']}
+                                {periode.vurdering !== 'IKKE_VURDERT' &&
+                                    periode.vurdering !== 'FORELDET' && (
+                                        <Tooltip
+                                            content={`Resultat: ${resultat[periode.resultat].label}`}
                                         >
-                                            {resultat[periode.resultat].label}
-                                        </Tag>
-                                    </Tooltip>
-                                )}
+                                            <Tag
+                                                variant="moderate"
+                                                size="small"
+                                                className="w-fit"
+                                                data-color={
+                                                    resultat[periode.resultat]['data-color']
+                                                }
+                                            >
+                                                {resultat[periode.resultat].label}
+                                            </Tag>
+                                        </Tooltip>
+                                    )}
                             </HStack>
                             <span className="font-ax-bold text-xl">
                                 {periode.fom}–{periode.tom}
                             </span>
                             <span className="text-ax-text-brand-magenta flex flex-row gap-2">
                                 Feilutbetalt: {formatCurrencyNoKr(periode.feilutbetalt)}
+                                {periode.vurdering === 'FORELDET' && (
+                                    <ExclamationmarkTriangleIcon
+                                        aria-hidden
+                                        className="text-ax-text-warning shrink-0 self-center"
+                                    />
+                                )}
                                 {erUnder4xRettsgebyr && (
                                     <Tooltip content="Det totale feilutbetalte beløpet er under fire ganger rettsgebyret">
                                         <ExclamationmarkTriangleIcon

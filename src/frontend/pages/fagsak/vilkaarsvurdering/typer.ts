@@ -7,7 +7,8 @@ export type Vurderingsstatus =
     | 'GROVT_UAKTSOMHET'
     | 'UAKTSOMT'
     | 'FORSTO'
-    | 'BURDE_FORSTÅTT';
+    | 'BURDE_FORSTÅTT'
+    | 'FORELDET';
 
 export type Vilkårsperiode = {
     id: string;

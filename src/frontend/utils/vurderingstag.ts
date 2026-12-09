@@ -5,6 +5,7 @@ import type { Vurderingsstatus } from '@/pages/fagsak/vilkaarsvurdering/typer';
 export type PeriodeTag = {
     label: string;
     'data-color': TagProps['data-color'];
+    variant?: TagProps['variant'];
 };
 
 export const vurderingsmapper: Record<BeregningsresultatVurdering, Vurderingsstatus> = {
@@ -14,14 +15,18 @@ export const vurderingsmapper: Record<BeregningsresultatVurdering, Vurderingssta
     GodTro: 'GOD_TRO',
     Forstod: 'FORSTO',
     BurdeForstått: 'BURDE_FORSTÅTT',
-    //TODO fikses når foreldet er håndtert i vilkårsvurdering
-    Foreldet: 'IKKE_VURDERT',
+    Foreldet: 'FORELDET',
 };
 
 export const vurderingstag: Record<Vurderingsstatus, PeriodeTag> = {
     IKKE_VURDERT: {
         label: 'Ikke vurdert',
         'data-color': 'neutral',
+    },
+    FORELDET: {
+        label: 'Foreldet',
+        'data-color': 'neutral',
+        variant: 'strong',
     },
     GOD_TRO: { label: 'God tro', 'data-color': 'success' },
     FORSETT: {
