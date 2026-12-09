@@ -94,7 +94,7 @@ export const Hendelser: FC<Props> = ({ hendelser }: Props) => {
                                     })
                                 }
                             >
-                                Åpne dokument
+                                Åpne dokumentet
                             </DokumentLenke>
                         )}
                     </Process.Event>
