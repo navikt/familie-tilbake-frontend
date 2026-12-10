@@ -73,7 +73,7 @@ export const Vilkårsvurdering: FC = () => {
 
     const { valgtPeriode, setValgtPeriodeId } = usePeriodeIUrl(perioder);
     const allePerioderErForeldet =
-        perioder.length > 0 && perioder.every(periode => periode.vurdering === 'FORELDET');
+        perioder.length > 0 && perioder.every(({ vurdering }) => vurdering === 'FORELDET');
 
     const invalidererVilkårsvurderingOgResultat = (): void => {
         queryClient.invalidateQueries({
