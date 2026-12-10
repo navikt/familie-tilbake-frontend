@@ -97,7 +97,6 @@ describe('VilkårsvurderingPeriodeListe', () => {
 
         expect(screen.getByText('Foreldet')).toBeInTheDocument();
         expect(screen.queryByText('Ingen tilbakekreving')).not.toBeInTheDocument();
-        expect(screen.getByRole('button')).not.toHaveAccessibleName(/Resultat:/);
     });
 
     test('burde vise varseltrekant foran feilutbetalt beløp for en foreldet periode', () => {

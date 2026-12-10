@@ -98,43 +98,45 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                                         {vurderingstag[periode.vurdering].label}
                                     </Tag>
                                 </Tooltip>
-                                {periode.vurdering !== 'IKKE_VURDERT' &&
-                                    periode.vurdering !== 'FORELDET' && (
-                                        <Tooltip
-                                            content={`Resultat: ${resultat[periode.resultat].label}`}
+                                {!['IKKE_VURDERT', 'FORELDET'].includes(periode.vurdering) && (
+                                    <Tooltip
+                                        content={`Resultat: ${resultat[periode.resultat].label}`}
+                                    >
+                                        <Tag
+                                            variant="moderate"
+                                            size="small"
+                                            className="w-fit"
+                                            data-color={resultat[periode.resultat]['data-color']}
                                         >
-                                            <Tag
-                                                variant="moderate"
-                                                size="small"
-                                                className="w-fit"
-                                                data-color={
-                                                    resultat[periode.resultat]['data-color']
-                                                }
-                                            >
-                                                {resultat[periode.resultat].label}
-                                            </Tag>
-                                        </Tooltip>
-                                    )}
+                                            {resultat[periode.resultat].label}
+                                        </Tag>
+                                    </Tooltip>
+                                )}
                             </HStack>
                             <span className="font-ax-bold text-xl">
                                 {periode.fom}–{periode.tom}
                             </span>
                             <span className="text-ax-text-brand-magenta flex flex-row gap-2">
                                 Feilutbetalt: {formatCurrencyNoKr(periode.feilutbetalt)}
-                                {periode.vurdering === 'FORELDET' && (
-                                    <ExclamationmarkTriangleIcon
-                                        aria-hidden
-                                        className="text-ax-text-warning shrink-0 self-center"
-                                    />
-                                )}
-                                {erUnder4xRettsgebyr && (
-                                    <Tooltip content="Det totale feilutbetalte beløpet er under fire ganger rettsgebyret">
-                                        <ExclamationmarkTriangleIcon
-                                            aria-label="Advarsel: Det totale feilutbetalte beløpet er under fire ganger rettsgebyret"
-                                            className="text-ax-text-neutral-subtle"
-                                        />
-                                    </Tooltip>
-                                )}
+                                {erUnder4xRettsgebyr ||
+                                    (periode.vurdering === 'FORELDET' && (
+                                        <Tooltip
+                                            content={
+                                                erUnder4xRettsgebyr
+                                                    ? 'Det totale feilutbetalte beløpet er under fire ganger rettsgebyret'
+                                                    : 'Beløpet gjelder ikke lenger siden perioden er foreldet'
+                                            }
+                                        >
+                                            <ExclamationmarkTriangleIcon
+                                                aria-label={
+                                                    erUnder4xRettsgebyr
+                                                        ? 'Advarsel: Det totale feilutbetalte beløpet er under fire ganger rettsgebyret'
+                                                        : 'Advarsel: Beløpet gjelder ikke lenger siden perioden er foreldet'
+                                                }
+                                                className="text-ax-text-neutral-subtle"
+                                            />
+                                        </Tooltip>
+                                    ))}
                             </span>
                             {periode.rettsligGrunnlag.length > 0 && (
                                 <span>{periode.rettsligGrunnlag.join(', ')}</span>
