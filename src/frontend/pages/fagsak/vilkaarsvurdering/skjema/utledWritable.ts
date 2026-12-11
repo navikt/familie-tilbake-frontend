@@ -206,6 +206,8 @@ const utledValg = (
             }
             return { vurdering: 'god_tro', begrunnelse: godTro.begrunnelse, beløpIBehold };
         }
+        case 'foreldet':
+            return { vurdering: 'foreldet' };
         default:
             throw new Error('Kan ikke lagre en vilkårsvurdering uten et valg');
     }

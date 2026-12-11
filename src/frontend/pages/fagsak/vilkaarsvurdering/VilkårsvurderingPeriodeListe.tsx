@@ -27,7 +27,10 @@ const resultat: Record<DelresultatEnum, PeriodeTag> = {
 
 const periodeKortAriaLabel = (periode: Vilkårsperiode): string => {
     const vurderingLabel = vurderingstag[periode.vurdering].label;
-    const resultatLabel = periode.resultat ? resultat[periode.resultat].label : undefined;
+    const resultatLabel =
+        periode.vurdering !== 'FORELDET' && periode.resultat
+            ? resultat[periode.resultat].label
+            : undefined;
     const feilutbetaltLabel = formatCurrencyNoKr(periode.feilutbetalt);
     const rettsligGrunnlagLabel =
         periode.rettsligGrunnlag.length > 0 ? periode.rettsligGrunnlag.join(', ') : undefined;
@@ -36,7 +39,7 @@ const periodeKortAriaLabel = (periode: Vilkårsperiode): string => {
         resultatLabel ? ` Resultat: ${resultatLabel}.` : ''
     } Feilutbetalt: ${feilutbetaltLabel}.${
         rettsligGrunnlagLabel ? ` Rettslig grunnlag: ${rettsligGrunnlagLabel}.` : ''
-    }`;
+    }${periode.vurdering === 'FORELDET' ? ' Perioden kan ikke vurderes fordi den er foreldet.' : ''}`;
 };
 
 type Props = {
@@ -70,12 +73,15 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                 {perioder.map(periode => (
                     <li key={periode.id} className="flex min-h-11">
                         <button
+                            type="button"
                             onClick={(): void => setValgtPeriodeId(periode.id)}
                             aria-pressed={periode.id === valgtPeriodeId}
                             aria-label={periodeKortAriaLabel(periode)}
-                            className={`w-full rounded-xl p-4 gap-2 flex flex-col text-left transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer ${
+                            className={`w-full rounded-xl p-4 gap-2 flex flex-col text-left select-text transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer ${
                                 periode.id === valgtPeriodeId
-                                    ? 'border border-ax-bg-accent-strong bg-ax-bg-info-soft'
+                                    ? periode.vurdering === 'FORELDET'
+                                        ? 'border border-ax-border-neutral bg-ax-bg-neutral-soft'
+                                        : 'border border-ax-bg-accent-strong bg-ax-bg-info-soft'
                                     : 'border border-ax-border-brand-blue-subtle hover:border-ax-border-neutral'
                             }`}
                         >
@@ -84,7 +90,9 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                                     content={`Vurdering: ${vurderingstag[periode.vurdering].label}`}
                                 >
                                     <Tag
-                                        variant="moderate"
+                                        variant={
+                                            vurderingstag[periode.vurdering].variant ?? 'moderate'
+                                        }
                                         size="small"
                                         className="w-fit"
                                         data-color={vurderingstag[periode.vurdering]['data-color']}
@@ -92,7 +100,7 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                                         {vurderingstag[periode.vurdering].label}
                                     </Tag>
                                 </Tooltip>
-                                {periode.vurdering !== 'IKKE_VURDERT' && (
+                                {!['IKKE_VURDERT', 'FORELDET'].includes(periode.vurdering) && (
                                     <Tooltip
                                         content={`Resultat: ${resultat[periode.resultat].label}`}
                                     >

@@ -758,6 +758,8 @@ export const zBrevmottakere = z.object({
     tilleggsmottaker: zTilleggsmottaker.nullable(),
 });
 
+export const zVilkaarsvurderingForeldet = z.record(z.string(), z.unknown());
+
 export const zVilkaarsvurderingIkkeVurdert = z.record(z.string(), z.unknown());
 
 export const zVilkaarsvurderingValg = z.union([
@@ -781,6 +783,11 @@ export const zVilkaarsvurderingValg = z.union([
             vurdering: z.literal('ikke_vurdert'),
         })
         .and(zVilkaarsvurderingIkkeVurdert),
+    z
+        .object({
+            vurdering: z.literal('foreldet'),
+        })
+        .and(zVilkaarsvurderingForeldet),
 ]);
 
 export const zVilkaarsvurdering = z.object({
@@ -1329,6 +1336,11 @@ export const zVilkaarsvurderingValgWritable = z.union([
             vurdering: z.literal('ikke_vurdert'),
         })
         .and(zVilkaarsvurderingIkkeVurdert),
+    z
+        .object({
+            vurdering: z.literal('foreldet'),
+        })
+        .and(zVilkaarsvurderingForeldet),
 ]);
 
 export const zVilkaarsvurderingWritable = z.object({
