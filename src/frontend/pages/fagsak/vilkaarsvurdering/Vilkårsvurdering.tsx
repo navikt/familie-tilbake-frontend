@@ -7,8 +7,7 @@ import type {
 import type { Options } from '@/generated-new/client';
 import type { Vilkårsperiode } from './typer';
 
-import { InformationSquareIcon } from '@navikt/aksel-icons';
-import { Heading, HStack, InfoCard, InlineMessage, VStack } from '@navikt/ds-react';
+import { BodyShort, Heading, HStack, InlineMessage, VStack } from '@navikt/ds-react';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
@@ -150,19 +149,25 @@ export const Vilkårsvurdering: FC = () => {
                     valgtPeriodeId={valgtPeriode?.id}
                     setValgtPeriodeId={setValgtPeriodeId}
                 />
-                {allePerioderErForeldet ? (
+                {valgtPeriode?.vurdering === 'FORELDET' ? (
                     <section
-                        className="flex-2 min-h-0 p-4 border rounded-xl border-ax-border-brand-blue-subtle"
-                        aria-label="Vilkårsvurdering for foreldede perioder"
+                        className="flex-2 min-h-0 p-4 border rounded-xl border-ax-border-brand-blue-subtle flex items-center justify-center"
+                        aria-label={`Vilkårsvurdering for periode ${valgtPeriode.fom} til ${valgtPeriode.tom}`}
+                        aria-live="polite"
                     >
-                        <InfoCard data-color="info" size="small">
-                            <InfoCard.Header icon={<InformationSquareIcon aria-hidden />}>
-                                <InfoCard.Title as="h2">Alle periodene er foreldet</InfoCard.Title>
-                            </InfoCard.Header>
-                            <InfoCard.Content>
-                                Det finnes ingen perioder å vurdere fordi de er foreldet.
-                            </InfoCard.Content>
-                        </InfoCard>
+                        <VStack gap="space-8" align="center" className="max-w-md text-center">
+                            <BodyShort size="small" textColor="subtle">
+                                {valgtPeriode.fom}–{valgtPeriode.tom}
+                            </BodyShort>
+                            <Heading size="small" level="2">
+                                Perioden kan ikke vurderes
+                            </Heading>
+                            <BodyShort textColor="subtle">
+                                {allePerioderErForeldet
+                                    ? 'Det finnes ingen perioder å vurdere fordi de er foreldet.'
+                                    : 'Perioden er foreldet. Velg en annen periode i listen for å fortsette.'}
+                            </BodyShort>
+                        </VStack>
                     </section>
                 ) : valgtPeriode ? (
                     <VilkårsvurderingLesedataProvider

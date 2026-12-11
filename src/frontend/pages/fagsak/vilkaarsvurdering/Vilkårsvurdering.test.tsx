@@ -2,7 +2,7 @@ import type { AxiosResponse } from 'axios';
 import type { Vilkaar, VilkaarsvurderingValg } from '@/generated-new';
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { type UserEvent, userEvent } from '@testing-library/user-event';
 import { AxiosHeaders } from 'axios';
 import { Suspense } from 'react';
@@ -140,10 +140,12 @@ describe('Vilkårsvurdering', () => {
             renderVilkårsvurdering(vilkår);
 
             expect(
-                screen.getByRole('region', { name: 'Vilkårsvurdering for foreldede perioder' })
+                screen.getByRole('region', {
+                    name: 'Vilkårsvurdering for periode 01.01.2023 til 31.12.2023',
+                })
             ).toHaveTextContent('Det finnes ingen perioder å vurdere fordi de er foreldet.');
             expect(
-                screen.getByRole('heading', { level: 2, name: 'Alle periodene er foreldet' })
+                screen.getByRole('heading', { level: 2, name: 'Perioden kan ikke vurderes' })
             ).toBeInTheDocument();
             expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
             expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -165,7 +167,7 @@ describe('Vilkårsvurdering', () => {
         renderVilkårsvurdering(vilkår);
 
         expect(
-            screen.queryByRole('heading', { name: 'Alle periodene er foreldet' })
+            screen.queryByRole('heading', { name: 'Perioden kan ikke vurderes' })
         ).not.toBeInTheDocument();
         expect(
             screen.getByRole('region', {
@@ -178,8 +180,54 @@ describe('Vilkårsvurdering', () => {
         renderVilkårsvurdering({ ...lagVilkår(tidligereValg), vilkårsperioder: [] });
 
         expect(
-            screen.queryByRole('heading', { name: 'Alle periodene er foreldet' })
+            screen.queryByRole('heading', { name: 'Perioden kan ikke vurderes' })
         ).not.toBeInTheDocument();
+    });
+
+    test('viser foreldet periode i høyrepanelet ved klikk og lar saksbehandler velge en annen periode', async () => {
+        const vilkår = lagVilkår(tidligereValg);
+        const foreldetPeriode = lagVilkår({ vurdering: 'foreldet' }).vilkårsperioder[0];
+        vilkår.vilkårsperioder.push({
+            ...foreldetPeriode,
+            vilkårsvurdering: {
+                ...foreldetPeriode.vilkårsvurdering,
+                id: 'foreldet-periode',
+                fom: '2022-01-01',
+                tom: '2022-12-31',
+            },
+        });
+        renderVilkårsvurdering(vilkår);
+
+        await user.click(screen.getByRole('button', { name: /Vurdering: Foreldet/ }));
+
+        const panel = screen.getByRole('region', {
+            name: 'Vilkårsvurdering for periode 01.01.2022 til 31.12.2022',
+        });
+        expect(within(panel).getByText('01.01.2022–31.12.2022')).toBeInTheDocument();
+        expect(
+            within(panel).getByRole('heading', { level: 2, name: 'Perioden kan ikke vurderes' })
+        ).toBeInTheDocument();
+        expect(panel).toHaveTextContent(
+            'Perioden er foreldet. Velg en annen periode i listen for å fortsette.'
+        );
+        expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName(
+            /Vurdering: Foreldet/
+        );
+        expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Lagre/ })).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'Start vurdering på nytt' })
+        ).not.toBeInTheDocument();
+
+        await user.click(periodeknapp());
+
+        expect(
+            screen.queryByRole('heading', { name: 'Perioden kan ikke vurderes' })
+        ).not.toBeInTheDocument();
+        expect(
+            await screen.findByRole('button', { name: 'Start vurdering på nytt' })
+        ).toBeInTheDocument();
+        expect(periodeknapp()).toHaveAttribute('aria-pressed', 'true');
     });
 
     test('viser perioden som ikke vurdert når saksbehandler starter vurderingen på nytt', async () => {

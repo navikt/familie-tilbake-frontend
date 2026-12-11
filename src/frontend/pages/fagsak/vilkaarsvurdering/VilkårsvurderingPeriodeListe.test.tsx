@@ -4,6 +4,8 @@ import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { vi } from 'vitest';
 
+import { useGlobalAlertStore } from '@/stores/globalAlertStore';
+
 import { VilkårsvurderingPeriodeListe } from './VilkårsvurderingPeriodeListe';
 
 const lagPeriode = (overstyr: Partial<Vilkårsperiode> = {}): Vilkårsperiode => ({
@@ -99,12 +101,10 @@ describe('VilkårsvurderingPeriodeListe', () => {
         expect(screen.queryByText('Ingen tilbakekreving')).not.toBeInTheDocument();
     });
 
-    test('burde vise varseltrekant foran feilutbetalt beløp for en foreldet periode', () => {
+    test('burde ikke vise varseltrekant ved beløpet kun fordi perioden er foreldet', () => {
         renderListe([lagPeriode({ vurdering: 'FORELDET' })]);
 
-        const beløp = screen.getByText(/Feilutbetalt:/);
-        expect(beløp.firstElementChild?.tagName).toBe('svg');
-        expect(beløp.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByText(/Feilutbetalt:/).querySelector('svg')).not.toBeInTheDocument();
     });
 
     test('burde ikke vise varseltrekant ved beløpet for andre perioder over fire ganger rettsgebyret', () => {
@@ -141,21 +141,28 @@ describe('VilkårsvurderingPeriodeListe', () => {
         await userEvent.click(screen.getAllByRole('button')[1]);
 
         expect(setValgtPeriodeId).toHaveBeenCalledExactlyOnceWith('april');
+        expect(useGlobalAlertStore.getState().alerts).toHaveLength(0);
     });
 
-    test('burde deaktivere foreldede periodekort og ikke velge dem ved klikk', async () => {
+    test('burde velge en foreldet periode ved klikk uten å vise en global advarsel', async () => {
         const setValgtPeriodeId = vi.fn();
-        renderListe([lagPeriode({ vurdering: 'FORELDET' })], undefined, setValgtPeriodeId);
+        renderListe(
+            [lagPeriode({ id: 'foreldet', vurdering: 'FORELDET' }), lagPeriode({ id: 'aktiv' })],
+            'aktiv',
+            setValgtPeriodeId
+        );
 
         const kort = screen.getByRole('button', { name: /Vurdering: Foreldet/ });
-        expect(kort).toBeDisabled();
+        expect(kort).toBeEnabled();
+        expect(kort).toHaveClass('select-text');
 
         await userEvent.click(kort);
 
-        expect(setValgtPeriodeId).not.toHaveBeenCalled();
+        expect(setValgtPeriodeId).toHaveBeenCalledExactlyOnceWith('foreldet');
+        expect(useGlobalAlertStore.getState().alerts).toHaveLength(0);
     });
 
-    test('burde hoppe over foreldede periodekort ved tastaturnavigasjon', async () => {
+    test('burde gi foreldede periodekort fokus og forklare hvorfor de ikke kan vurderes', async () => {
         renderListe([
             lagPeriode({ id: 'foreldet', vurdering: 'FORELDET' }),
             lagPeriode({ id: 'aktiv', vurdering: 'IKKE_VURDERT' }),
@@ -163,7 +170,29 @@ describe('VilkårsvurderingPeriodeListe', () => {
 
         await userEvent.tab();
 
+        const kort = screen.getByRole('button', { name: /Vurdering: Foreldet/ });
+        expect(kort).toHaveFocus();
+        expect(kort).toHaveAccessibleName(/Perioden kan ikke vurderes fordi den er foreldet\./);
+        expect(useGlobalAlertStore.getState().alerts).toHaveLength(0);
+
+        await userEvent.tab();
+
         expect(screen.getByRole('button', { name: /Vurdering: Ikke vurdert/ })).toHaveFocus();
+        expect(screen.getByRole('button', { name: /Vurdering: Ikke vurdert/ })).not.toHaveAttribute(
+            'aria-describedby'
+        );
+    });
+
+    test.each(['{Enter}', ' '])('burde velge en foreldet periode ved tastetrykk %s', async tast => {
+        const setValgtPeriodeId = vi.fn();
+        renderListe([lagPeriode({ vurdering: 'FORELDET' })], undefined, setValgtPeriodeId);
+
+        await userEvent.tab();
+        await userEvent.keyboard(tast);
+
+        expect(setValgtPeriodeId).toHaveBeenCalledExactlyOnceWith('periode-1');
+        expect(screen.getByRole('button', { name: /Vurdering: Foreldet/ })).toHaveFocus();
+        expect(useGlobalAlertStore.getState().alerts).toHaveLength(0);
     });
 
     test('burde vise rettslig grunnlag når det finnes', () => {
