@@ -39,7 +39,7 @@ const periodeKortAriaLabel = (periode: Vilkårsperiode): string => {
         resultatLabel ? ` Resultat: ${resultatLabel}.` : ''
     } Feilutbetalt: ${feilutbetaltLabel}.${
         rettsligGrunnlagLabel ? ` Rettslig grunnlag: ${rettsligGrunnlagLabel}.` : ''
-    }`;
+    }${periode.vurdering === 'FORELDET' ? ' Perioden kan ikke vurderes fordi den er foreldet.' : ''}`;
 };
 
 type Props = {
@@ -73,14 +73,16 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                 {perioder.map(periode => (
                     <li key={periode.id} className="flex min-h-11">
                         <button
-                            disabled={periode.vurdering === 'FORELDET'}
+                            type="button"
                             onClick={(): void => setValgtPeriodeId(periode.id)}
                             aria-pressed={periode.id === valgtPeriodeId}
                             aria-label={periodeKortAriaLabel(periode)}
-                            className={`w-full rounded-xl p-4 gap-2 flex flex-col text-left transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 enabled:cursor-pointer disabled:cursor-default disabled:bg-ax-bg-neutral-soft ${
+                            className={`w-full rounded-xl p-4 gap-2 flex flex-col text-left select-text transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer ${
                                 periode.id === valgtPeriodeId
-                                    ? 'border border-ax-bg-accent-strong bg-ax-bg-info-soft'
-                                    : 'border border-ax-border-brand-blue-subtle enabled:hover:border-ax-border-neutral'
+                                    ? periode.vurdering === 'FORELDET'
+                                        ? 'border border-ax-border-neutral bg-ax-bg-neutral-soft'
+                                        : 'border border-ax-bg-accent-strong bg-ax-bg-info-soft'
+                                    : 'border border-ax-border-brand-blue-subtle hover:border-ax-border-neutral'
                             }`}
                         >
                             <HStack gap="space-8">
@@ -118,25 +120,14 @@ export const VilkårsvurderingPeriodeListe: FC<Props> = ({
                             </span>
                             <span className="text-ax-text-brand-magenta flex flex-row gap-2">
                                 Feilutbetalt: {formatCurrencyNoKr(periode.feilutbetalt)}
-                                {erUnder4xRettsgebyr ||
-                                    (periode.vurdering === 'FORELDET' && (
-                                        <Tooltip
-                                            content={
-                                                erUnder4xRettsgebyr
-                                                    ? 'Det totale feilutbetalte beløpet er under fire ganger rettsgebyret'
-                                                    : 'Beløpet gjelder ikke lenger siden perioden er foreldet'
-                                            }
-                                        >
-                                            <ExclamationmarkTriangleIcon
-                                                aria-label={
-                                                    erUnder4xRettsgebyr
-                                                        ? 'Advarsel: Det totale feilutbetalte beløpet er under fire ganger rettsgebyret'
-                                                        : 'Advarsel: Beløpet gjelder ikke lenger siden perioden er foreldet'
-                                                }
-                                                className="text-ax-text-neutral-subtle"
-                                            />
-                                        </Tooltip>
-                                    ))}
+                                {erUnder4xRettsgebyr && (
+                                    <Tooltip content="Det totale feilutbetalte beløpet er under fire ganger rettsgebyret">
+                                        <ExclamationmarkTriangleIcon
+                                            aria-label="Advarsel: Det totale feilutbetalte beløpet er under fire ganger rettsgebyret"
+                                            className="text-ax-text-neutral-subtle"
+                                        />
+                                    </Tooltip>
+                                )}
                             </span>
                             {periode.rettsligGrunnlag.length > 0 && (
                                 <span>{periode.rettsligGrunnlag.join(', ')}</span>
