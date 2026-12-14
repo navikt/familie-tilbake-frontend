@@ -49,23 +49,24 @@ export const Dokumentvisning: FC<Props> = ({ journalpost, dokument, dato }: Prop
                         {journalposttype.tekst}
                     </Tag>
                 </HStack>
-
-                <DokumentLenke
-                    journalpostId={journalpost.journalpostId}
-                    dokumentId={dokument.dokumentInfoId}
-                    beskrivelse={tittel}
-                    sporingsklikk={(): void =>
-                        sporHendelse(Hendelser.NAVIGERE, {
-                            kontekst: Sporingskontekst.Sidebar,
-                            seksjon: 'dokument',
-                            komponentId: 'dokumentlisting-dokument',
-                            lenketekst: 'Åpne dokument i ny fane',
-                            destinasjon: 'dokument i ny fane',
-                        })
-                    }
-                >
-                    Åpne dokumentet
-                </DokumentLenke>
+                {journalpost.journalposttype !== 'N' && (
+                    <DokumentLenke
+                        journalpostId={journalpost.journalpostId}
+                        dokumentId={dokument.dokumentInfoId}
+                        beskrivelse={tittel}
+                        sporingsklikk={(): void =>
+                            sporHendelse(Hendelser.NAVIGERE, {
+                                kontekst: Sporingskontekst.Sidebar,
+                                seksjon: 'dokument',
+                                komponentId: 'dokumentlisting-dokument',
+                                lenketekst: 'Åpne dokument i ny fane',
+                                destinasjon: 'dokument i ny fane',
+                            })
+                        }
+                    >
+                        Åpne dokumentet
+                    </DokumentLenke>
+                )}
             </VStack>
         </Box>
     );
