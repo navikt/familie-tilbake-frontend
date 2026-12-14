@@ -92,6 +92,19 @@ describe('VilkårsvurderingPeriodeListe', () => {
         expect(screen.queryByText('Full tilbakekreving')).not.toBeInTheDocument();
     });
 
+    test('burde ikke vise resultatetiketten for en foreldet periode', () => {
+        renderListe([lagPeriode({ vurdering: 'FORELDET', resultat: 'INGEN_TILBAKEKREVING' })]);
+
+        expect(screen.getByText('Foreldet')).toBeInTheDocument();
+        expect(screen.queryByText('Ingen tilbakekreving')).not.toBeInTheDocument();
+    });
+
+    test('burde ikke vise varseltrekant ved beløpet for andre perioder over fire ganger rettsgebyret', () => {
+        renderListe([lagPeriode({ vurdering: 'GOD_TRO' })]);
+
+        expect(screen.getByText(/Feilutbetalt:/).querySelector('svg')).not.toBeInTheDocument();
+    });
+
     test('burde markere den valgte perioden med aria-pressed', () => {
         const valgtPeriode = lagPeriode({ id: 'april', fom: '01.04.2024' });
         renderListe([lagPeriode({ id: 'mars' }), valgtPeriode], valgtPeriode.id);
@@ -120,6 +133,16 @@ describe('VilkårsvurderingPeriodeListe', () => {
         await userEvent.click(screen.getAllByRole('button')[1]);
 
         expect(setValgtPeriodeId).toHaveBeenCalledExactlyOnceWith('april');
+    });
+
+    test('burde gi foreldede periodekort fokus og forklare hvorfor de ikke kan vurderes', async () => {
+        renderListe([lagPeriode({ id: 'foreldet', vurdering: 'FORELDET' })]);
+
+        await userEvent.tab();
+
+        const kort = screen.getByRole('button', { name: /Vurdering: Foreldet/ });
+        expect(kort).toHaveFocus();
+        expect(kort).toHaveAccessibleName(/Perioden kan ikke vurderes fordi den er foreldet\./);
     });
 
     test('burde vise rettslig grunnlag når det finnes', () => {

@@ -107,6 +107,10 @@ describe('Vilkårsvurdering - utils', () => {
         test('burde utlede IKKE_VURDERT når valg ikke er vurdert', () => {
             expect(utledVurdering(ikkeVurdert)).toBe('IKKE_VURDERT');
         });
+
+        test('burde utlede FORELDET når perioden er foreldet', () => {
+            expect(utledVurdering({ vurdering: 'foreldet' })).toBe('FORELDET');
+        });
     });
 
     describe('erPeriodeVurdert', () => {
@@ -118,6 +122,10 @@ describe('Vilkårsvurdering - utils', () => {
             expect(erPeriodeVurdert(lagPeriode({ vurdering: 'IKKE_VURDERT' }).vurdering)).toBe(
                 false
             );
+        });
+
+        test('burde være true for en foreldet periode', () => {
+            expect(erPeriodeVurdert('FORELDET')).toBe(true);
         });
     });
 
