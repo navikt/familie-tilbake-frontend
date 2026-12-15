@@ -1,10 +1,8 @@
 import type { FC } from 'react';
 
 import { UNSAFE_Combobox } from '@navikt/ds-react';
-import { countries } from 'countries-list';
-import { useMemo } from 'react';
 
-import { norskLandnavn } from '@/utils/land';
+import { landvalg } from './landvalg';
 
 export type Land = {
     alpha2: string;
@@ -25,20 +23,8 @@ export const Landvelger: FC<Props> = ({
     håndterLandValgt,
     error,
 }: Props) => {
-    const landListe = useMemo(() => {
-        return Object.entries(countries)
-            .filter(([alpha2]) => !eksluderLandkoder.includes(alpha2))
-            .map(([alpha2]) => ({
-                alpha2,
-                navn: norskLandnavn(alpha2),
-            }))
-            .sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
-    }, [eksluderLandkoder]);
-
-    const valgtLand = useMemo(() => {
-        const land = landListe.find(({ alpha2 }) => alpha2 === valgtLandkode);
-        return land?.navn ?? '';
-    }, [landListe, valgtLandkode]);
+    const landListe = landvalg.filter(({ value }) => !eksluderLandkoder.includes(value));
+    const valgtLand = landListe.find(({ value }) => value === valgtLandkode)?.label;
 
     return (
         <UNSAFE_Combobox
@@ -46,10 +32,7 @@ export const Landvelger: FC<Props> = ({
             label="Land"
             aria-label="Velg land for brevmottaker"
             selectedOptions={valgtLand ? [valgtLand] : []}
-            options={landListe.map(({ alpha2, navn }) => ({
-                value: alpha2,
-                label: navn,
-            }))}
+            options={landListe}
             onToggleSelected={(alpha2: Land['alpha2']): void => håndterLandValgt({ alpha2 })}
             error={error}
             shouldAutocomplete

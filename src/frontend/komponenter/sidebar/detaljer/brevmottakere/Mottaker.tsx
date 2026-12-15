@@ -2,8 +2,9 @@ import type { FC } from 'react';
 import type { KjønnEnum } from '@/generated';
 import type { HovedmottakerAdresse } from '@/generated-new';
 
-import { CopyButton, Tag } from '@navikt/ds-react';
+import { CopyButton, Tag, VStack } from '@navikt/ds-react';
 
+import { useBehandling } from '@/context/BehandlingContext';
 import { useFagsak } from '@/context/FagsakContext';
 import { ToggleName, useToggle } from '@/context/TogglesContext';
 import { formatterDatostring, hentAlder } from '@/utils';
@@ -12,6 +13,7 @@ import { Hendelser, Sporingskontekst, sporHendelse } from '@/utils/sporing';
 
 import { Adressefelt } from './Adressefelt';
 import { BrevmottakerBoks } from './BrevmottakerBoks';
+import { RedigerAdresse } from './RedigerAdresse';
 
 const erDNummer = (personIdent: string): boolean => personIdent.charAt(0) > '3';
 
@@ -36,32 +38,37 @@ type Props = {
 
 export const Mottaker: FC<Props> = ({ hovedmottaker }: Props) => {
     const { bruker, institusjon } = useFagsak();
+    const { kanEndres } = useBehandling();
     const brevmottakerePåskrudd = useToggle(ToggleName.Brevmottakere);
     return (
         <BrevmottakerBoks tittel="Mottaker">
-            <div className="flex flex-col gap-1 col-span-2">
+            <VStack gap="space-4" className="col-span-2">
                 <dt>Navn</dt>
                 <dd>{bruker.navn}</dd>
-            </div>
-            {hovedmottaker && brevmottakerePåskrudd && <Adressefelt {...hovedmottaker} />}
+            </VStack>
+            {hovedmottaker && brevmottakerePåskrudd && (
+                <Adressefelt {...hovedmottaker}>
+                    {kanEndres && <RedigerAdresse adresse={hovedmottaker} />}
+                </Adressefelt>
+            )}
             {bruker.fødselsdato && (
-                <div className="flex flex-col gap-1 col-start-1">
-                    <dt className=" text-ax-text-neutral-subtle">Alder</dt>
+                <VStack gap="space-4" className="col-start-1">
+                    <dt className="text-ax-text-neutral-subtle">Alder</dt>
                     <dd>{hentAlder(bruker.fødselsdato, bruker.dødsdato)} år</dd>
-                </div>
+                </VStack>
             )}
             {bruker.dødsdato && (
-                <div className="flex flex-col gap-1 col-start-2">
+                <VStack gap="space-4" className="col-start-2">
                     <dt className="text-ax-text-neutral-subtle">Dødsdato</dt>
                     <dd>
                         <Tag size="small" variant="strong">
                             {formatterDatostring(bruker.dødsdato)}
                         </Tag>
                     </dd>
-                </div>
+                </VStack>
             )}
 
-            <div className="flex flex-col gap-1 col-start-1">
+            <VStack gap="space-4" className="col-start-1">
                 <dt className=" text-ax-text-neutral-subtle">
                     {erDNummer(bruker.personIdent) ? 'D-nummer' : 'Fødselsnummer'}
                 </dt>
@@ -81,20 +88,21 @@ export const Mottaker: FC<Props> = ({ hovedmottaker }: Props) => {
                         }
                     />
                 </dd>
-            </div>
-            <div className="flex flex-col gap-1 col-start-2">
+            </VStack>
+
+            <VStack gap="space-4" className="col-start-2">
                 <dt className="text-ax-text-neutral-subtle">Kjønn</dt>
                 <dd>{mapKjønn(bruker.kjønn)}</dd>
-            </div>
+            </VStack>
 
             {institusjon && (
                 <>
-                    <div className="flex flex-col gap-1 col-span-2">
+                    <VStack gap="space-4" className="col-span-2">
                         <dt className="text-ax-text-neutral-subtle">Institusjon</dt>
                         <dd>{institusjon.navn}</dd>
-                    </div>
+                    </VStack>
 
-                    <div className="flex flex-col gap-1 col-span-2">
+                    <VStack gap="space-4" className="col-span-2">
                         <dt className="text-ax-text-neutral-subtle">Organisasjonsnummer</dt>
                         <dd className="flex items-center gap-1">
                             <span aria-hidden>
@@ -116,7 +124,7 @@ export const Mottaker: FC<Props> = ({ hovedmottaker }: Props) => {
                                 }
                             />
                         </dd>
-                    </div>
+                    </VStack>
                 </>
             )}
         </BrevmottakerBoks>

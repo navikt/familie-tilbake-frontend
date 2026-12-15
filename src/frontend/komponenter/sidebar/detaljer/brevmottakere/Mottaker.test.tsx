@@ -3,12 +3,15 @@ import type { HovedmottakerAdresse } from '@/generated-new';
 
 import { render, screen } from '@testing-library/react';
 
+import { BehandlingContext } from '@/context/BehandlingContext';
 import { FagsakContext } from '@/context/FagsakContext';
 import { ToggleName } from '@/context/TogglesContext';
+import { lagBehandling } from '@/testdata/behandlingFactory';
 import { lagFagsak } from '@/testdata/fagsakFactory';
 import { TestTogglesProvider } from '@/testdata/togglesContextFactory';
 
 import { Mottaker } from './Mottaker';
+import { TestQueryProviderMedPoststeder } from './TestQueryProviderMedPoststeder';
 
 vi.mock(import('@/utils'), async importOriginal => {
     const actual = await importOriginal();
@@ -37,7 +40,7 @@ const renderBrukerInformasjon = (
     bruker: Partial<FrontendBrukerDto> | null = null,
     institusjon: Partial<InstitusjonDto> | null = null,
     hovedmottaker?: HovedmottakerAdresse,
-    brevmottakerePåskrudd = true
+    { brevmottakerePåskrudd = true, kanEndres = false } = {}
 ): void => {
     render(
         <FagsakContext
@@ -49,9 +52,12 @@ const renderBrukerInformasjon = (
             <TestTogglesProvider
                 påskrudde={brevmottakerePåskrudd ? [ToggleName.Brevmottakere] : []}
             >
-                <Mottaker hovedmottaker={hovedmottaker} />
+                <BehandlingContext value={lagBehandling({ kanEndres })}>
+                    <Mottaker hovedmottaker={hovedmottaker} />
+                </BehandlingContext>
             </TestTogglesProvider>
-        </FagsakContext>
+        </FagsakContext>,
+        { wrapper: TestQueryProviderMedPoststeder }
     );
 };
 
@@ -84,10 +90,25 @@ describe('Mottaker', () => {
             postnummer: '0123',
         });
 
-        expect(screen.getByText('Storgata 1, 0123', { selector: 'dd' })).toBeInTheDocument();
+        expect(screen.getByText('Storgata 1, 0123 Oslo', { selector: 'dd' })).toBeInTheDocument();
         expect(screen.queryByText('Land', { selector: 'dt' })).not.toBeInTheDocument();
         expect(screen.queryByText('Adresse fra Folkeregisteret')).not.toBeInTheDocument();
     });
+
+    test.each([true, false])(
+        'viser redigeringsknappen bare når kanEndres er sann (%s)',
+        kanEndres => {
+            renderBrukerInformasjon(null, null, { adressetype: 'freg' }, { kanEndres });
+            const knapp = screen.queryByRole('button', {
+                name: 'Rediger adressen til mottakeren',
+            });
+            if (kanEndres) {
+                expect(knapp).toBeInTheDocument();
+            } else {
+                expect(knapp).not.toBeInTheDocument();
+            }
+        }
+    );
 
     test('Viser utenlandsk adresse og land', () => {
         renderBrukerInformasjon(null, null, {

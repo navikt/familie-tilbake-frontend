@@ -2,11 +2,14 @@ import type { Tilleggsmottaker } from '@/generated-new';
 
 import { render, screen, within } from '@testing-library/react';
 
+import { BehandlingContext } from '@/context/BehandlingContext';
 import { ToggleName } from '@/context/TogglesContext';
+import { lagBehandling } from '@/testdata/behandlingFactory';
 import { lagFagsak } from '@/testdata/fagsakFactory';
 import { TestTogglesProvider } from '@/testdata/togglesContextFactory';
 
 import { Brevmottakere } from './Brevmottakere';
+import { TestQueryProviderMedPoststeder } from './TestQueryProviderMedPoststeder';
 
 const { hentFagsak } = vi.hoisted(() => ({ hentFagsak: vi.fn() }));
 
@@ -33,8 +36,11 @@ const renderBrevmottakere = (
 
     render(
         <TestTogglesProvider påskrudde={brevmottakerePåskrudd ? [ToggleName.Brevmottakere] : []}>
-            <Brevmottakere />
-        </TestTogglesProvider>
+            <BehandlingContext value={lagBehandling()}>
+                <Brevmottakere />
+            </BehandlingContext>
+        </TestTogglesProvider>,
+        { wrapper: TestQueryProviderMedPoststeder }
     );
 };
 
@@ -56,7 +62,7 @@ describe('Brevmottakere', () => {
                 name: type === 'verge' ? 'Verge-informasjon' : 'Fullmektig-informasjon',
             });
             expect(within(boks).getByText('Kari Nordmann')).toBeInTheDocument();
-            expect(within(boks).getByText('Storgata 1, 0123')).toBeInTheDocument();
+            expect(within(boks).getByText('Storgata 1, 0123 Oslo')).toBeInTheDocument();
             expect(screen.getByRole('heading', { name: 'Mottaker' })).toBeInTheDocument();
         }
     );

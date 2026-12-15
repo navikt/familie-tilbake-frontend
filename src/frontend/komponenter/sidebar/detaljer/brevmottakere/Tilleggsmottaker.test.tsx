@@ -2,6 +2,7 @@ import type { Tilleggsmottaker as TilleggsmottakerData } from '@/generated-new';
 
 import { render, screen } from '@testing-library/react';
 
+import { TestQueryProviderMedPoststeder } from './TestQueryProviderMedPoststeder';
 import { Tilleggsmottaker } from './Tilleggsmottaker';
 
 const renderTilleggsmottaker = (mottaker: TilleggsmottakerData['mottaker']): void => {
@@ -12,7 +13,8 @@ const renderTilleggsmottaker = (mottaker: TilleggsmottakerData['mottaker']): voi
                 tilleggsmottakerType: 'fullmektig',
                 mottaker,
             }}
-        />
+        />,
+        { wrapper: TestQueryProviderMedPoststeder }
     );
 };
 
@@ -52,7 +54,7 @@ describe('Tilleggsmottaker', () => {
         });
 
         expect(screen.getByText('Kari Nordmann', { selector: 'dd' })).toBeInTheDocument();
-        expect(screen.getByText('Storgata 1, 0123', { selector: 'dd' })).toBeInTheDocument();
+        expect(screen.getByText('Storgata 1, 0123 Oslo', { selector: 'dd' })).toBeInTheDocument();
         expect(screen.queryByText('Land', { selector: 'dt' })).not.toBeInTheDocument();
     });
 
