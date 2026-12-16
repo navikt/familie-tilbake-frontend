@@ -3,15 +3,13 @@ import type { HovedmottakerAdresse } from '@/generated-new';
 
 import { render, screen } from '@testing-library/react';
 
-import { BehandlingContext } from '@/context/BehandlingContext';
 import { FagsakContext } from '@/context/FagsakContext';
 import { ToggleName } from '@/context/TogglesContext';
-import { lagBehandling } from '@/testdata/behandlingFactory';
 import { lagFagsak } from '@/testdata/fagsakFactory';
 import { TestTogglesProvider } from '@/testdata/togglesContextFactory';
 
+import { TestQueryProviderMedPoststeder } from '../testutils/TestQueryProviderMedPoststeder';
 import { Mottaker } from './Mottaker';
-import { TestQueryProviderMedPoststeder } from './TestQueryProviderMedPoststeder';
 
 vi.mock(import('@/utils'), async importOriginal => {
     const actual = await importOriginal();
@@ -21,40 +19,34 @@ vi.mock(import('@/utils'), async importOriginal => {
     };
 });
 
-const baseBruker = (override: Partial<FrontendBrukerDto> = {}): FrontendBrukerDto => ({
+const baseBruker: FrontendBrukerDto = {
     navn: 'Ola Nordmann',
     fødselsdato: '1990-05-17',
     dødsdato: undefined,
     kjønn: 'MANN',
     personIdent: '01020312345',
-    ...override,
-});
+};
 
-const baseInstitusjon = (override: Partial<InstitusjonDto> = {}): InstitusjonDto => ({
+const baseInstitusjon: InstitusjonDto = {
     navn: 'Solgløtt Omsorg',
     organisasjonsnummer: '123456789',
-    ...override,
-});
+};
 
 const renderBrukerInformasjon = (
     bruker: Partial<FrontendBrukerDto> | null = null,
     institusjon: Partial<InstitusjonDto> | null = null,
     hovedmottaker?: HovedmottakerAdresse,
-    { brevmottakerePåskrudd = true, kanEndres = false } = {}
+    kanEndres = false
 ): void => {
     render(
         <FagsakContext
             value={lagFagsak({
-                bruker: bruker ? baseBruker(bruker) : baseBruker(),
-                institusjon: institusjon ? baseInstitusjon(institusjon) : undefined,
+                bruker: { ...baseBruker, ...bruker },
+                institusjon: institusjon ? { ...baseInstitusjon, ...institusjon } : undefined,
             })}
         >
-            <TestTogglesProvider
-                påskrudde={brevmottakerePåskrudd ? [ToggleName.Brevmottakere] : []}
-            >
-                <BehandlingContext value={lagBehandling({ kanEndres })}>
-                    <Mottaker hovedmottaker={hovedmottaker} />
-                </BehandlingContext>
+            <TestTogglesProvider påskrudde={[ToggleName.Brevmottakere]}>
+                <Mottaker mottaker={hovedmottaker} kanEndres={kanEndres} />
             </TestTogglesProvider>
         </FagsakContext>,
         { wrapper: TestQueryProviderMedPoststeder }
@@ -98,7 +90,7 @@ describe('Mottaker', () => {
     test.each([true, false])(
         'viser redigeringsknappen bare når kanEndres er sann (%s)',
         kanEndres => {
-            renderBrukerInformasjon(null, null, { adressetype: 'freg' }, { kanEndres });
+            renderBrukerInformasjon(null, null, { adressetype: 'freg' }, kanEndres);
             const knapp = screen.queryByRole('button', {
                 name: 'Rediger adressen til mottakeren',
             });
@@ -123,7 +115,7 @@ describe('Mottaker', () => {
         expect(screen.queryByText('Adresse fra Folkeregisteret')).not.toBeInTheDocument();
     });
 
-    test('Skjuler adresse når hovedmottaker mangler', () => {
+    test('Skjuler adresse når mottaker mangler', () => {
         renderBrukerInformasjon();
 
         expect(screen.queryByText('Adresse', { selector: 'dt' })).not.toBeInTheDocument();

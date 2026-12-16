@@ -2,7 +2,7 @@ import type { Tilleggsmottaker as TilleggsmottakerData } from '@/generated-new';
 
 import { render, screen } from '@testing-library/react';
 
-import { TestQueryProviderMedPoststeder } from './TestQueryProviderMedPoststeder';
+import { TestQueryProviderMedPoststeder } from '../testutils/TestQueryProviderMedPoststeder';
 import { Tilleggsmottaker } from './Tilleggsmottaker';
 
 const renderTilleggsmottaker = (mottaker: TilleggsmottakerData['mottaker']): void => {

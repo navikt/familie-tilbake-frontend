@@ -2,20 +2,20 @@ import type { FC, PropsWithChildren } from 'react';
 import type { HovedmottakerAdresse, NorskAdresse } from '@/generated-new';
 
 import { InlineMessage, Tag, VStack } from '@navikt/ds-react';
-import { useQuery } from '@tanstack/react-query';
 
-import { brevmottakerHentPoststederOptions } from '@/generated-new/@tanstack/react-query.gen';
 import { norskLandnavn } from '@/utils/land';
 
+import { usePoststeder } from './usePoststeder';
+
 const NorskAdressefelt: FC<NorskAdresse> = ({ gate, postnummer }: NorskAdresse) => {
-    const { data: poststeder, isError } = useQuery(brevmottakerHentPoststederOptions());
+    const { poststeder, feil } = usePoststeder();
     const poststed = poststeder?.[postnummer];
     return (
         <>
             {`${gate}, ${postnummer}${poststed ? ` ${poststed}` : ''}`}
-            {!poststed && (isError || poststeder) && (
+            {!poststed && (feil || poststeder) && (
                 <InlineMessage size="small" status="error">
-                    {isError ? 'Kunne ikke hente poststed' : 'Ukjent poststed'}
+                    {feil ?? 'Ukjent poststed'}
                 </InlineMessage>
             )}
         </>
@@ -24,7 +24,7 @@ const NorskAdressefelt: FC<NorskAdresse> = ({ gate, postnummer }: NorskAdresse) 
 
 type Props = PropsWithChildren<HovedmottakerAdresse>;
 
-export const Adressefelt: FC<Props> = (props: Props) => {
+export const Adressevisning: FC<Props> = (props: Props) => {
     return (
         <>
             <VStack gap="space-4" className="col-span-2">

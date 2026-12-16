@@ -15,7 +15,7 @@ export const Detaljer: FC = () => {
         useBehandling();
 
     return (
-        <VStack gap="space-24">
+        <VStack gap="space-16">
             {status === 'AVSLUTTET_KRAVGRUNNLAG_BORTFALT' && <KravgrunnlagBortfaltBoks />}
             {venter?.grunn === 'SPERRET_VENTER_PÅ_OPPDATERING_FRA_ØKONOMI' && (
                 <VenterPåKravgrunnlagBoks />

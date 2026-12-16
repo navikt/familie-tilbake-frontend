@@ -7,8 +7,8 @@ import { FagsakContext } from '@/context/FagsakContext';
 import { useGlobalAlertStore } from '@/stores/globalAlertStore';
 import { lagFagsak } from '@/testdata/fagsakFactory';
 
+import { TestQueryProviderMedPoststeder } from '../testutils/TestQueryProviderMedPoststeder';
 import { RedigerAdresse } from './RedigerAdresse';
-import { TestQueryProviderMedPoststeder } from './TestQueryProviderMedPoststeder';
 
 const { sendAdresse } = vi.hoisted(() => ({ sendAdresse: vi.fn() }));
 vi.mock(import('@/generated-new/@tanstack/react-query.gen'), async original => ({

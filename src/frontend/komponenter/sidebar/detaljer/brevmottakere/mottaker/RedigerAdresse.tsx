@@ -4,35 +4,26 @@ import type { BrevmottakerEndreHovedmottakerError, HovedmottakerAdresse } from '
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PencilIcon } from '@navikt/aksel-icons';
-import { Button, HGrid, InlineMessage, LocalAlert, Modal, TextField } from '@navikt/ds-react';
-import { ComboboxSingle, RadioCard, RadioCardGroup } from '@navikt/ds-react/PREVIEW';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Button, HGrid, InlineMessage, Modal } from '@navikt/ds-react';
+import { RadioCard, RadioCardGroup } from '@navikt/ds-react/PREVIEW';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useParams } from 'react-router';
 import { z } from 'zod';
 
 import { useFagsak } from '@/context/FagsakContext';
-import {
-    brevmottakerEndreHovedmottakerMutation,
-    brevmottakerHentPoststederOptions,
-} from '@/generated-new/@tanstack/react-query.gen';
-import { grupperteLandvalg } from '@/komponenter/landvelger/landvalg';
+import { brevmottakerEndreHovedmottakerMutation } from '@/generated-new/@tanstack/react-query.gen';
 import { useVisGlobalAlert } from '@/stores/globalAlertStore';
+
+import { ManuelleAdressefelter } from '../adresse/ManuelleAdressefelter';
+import { manuellAdresseSchema } from '../adresse/manuellAdresseSchema';
+import { BrevmottakerFeil } from '../BrevmottakerFeil';
 
 const tittel = 'Rediger adressen til mottakeren';
 const skjema = z.discriminatedUnion('adressetype', [
     z.object({ adressetype: z.literal('freg') }),
-    z.object({
-        adressetype: z.literal('norsk'),
-        gate: z.string().trim().min(1, 'Skriv gatenavn og nummer'),
-        postnummer: z.string().regex(/^\d{4}$/, 'Skriv et firesifret postnummer'),
-    }),
-    z.object({
-        adressetype: z.literal('utenlandsk'),
-        land: z.string().min(1, 'Velg land'),
-        adresse: z.string().trim().min(1, 'Skriv full adresse'),
-    }),
+    ...manuellAdresseSchema.options,
 ]);
 
 type Props = { adresse: HovedmottakerAdresse };
@@ -61,19 +52,12 @@ const Adressemodal: FC<ModalProps> = ({ adresse, lukk }: ModalProps) => {
     const { fagsakId } = useParams();
     const queryClient = useQueryClient();
     const visGlobalAlert = useVisGlobalAlert();
-    const { register, control, getValues, setValue, getFieldState, formState, handleSubmit } =
-        useForm<z.infer<typeof skjema>>({
-            resolver: zodResolver(skjema),
-            defaultValues: adresse,
-        });
-    const [adressetype, postnummer, land] = useWatch({
-        control,
-        name: ['adressetype', 'postnummer', 'land'],
+    const form = useForm<z.infer<typeof skjema>>({
+        resolver: zodResolver(skjema),
+        defaultValues: adresse,
     });
-    const poststeder = useQuery({
-        ...brevmottakerHentPoststederOptions(),
-        enabled: adressetype === 'norsk',
-    });
+    const { control, getValues, setValue, handleSubmit } = form;
+    const adressetype = useWatch({ control, name: 'adressetype' });
     const lagreMottakerAdresse = useMutation({
         ...brevmottakerEndreHovedmottakerMutation(),
         onSuccess: async () => {
@@ -131,65 +115,19 @@ const Adressemodal: FC<ModalProps> = ({ adresse, lukk }: ModalProps) => {
                                 Vi henter adressen fra Folkeregisteret. Hvis du legger til en
                                 manuell adresse, erstattes den registrerte adressen.
                             </InlineMessage>
-                            <ComboboxSingle
-                                label="Land"
-                                options={grupperteLandvalg}
-                                value={adressetype === 'norsk' ? 'NO' : land || null}
-                                onChange={velgLand}
-                                error={getFieldState('land', formState).error?.message}
-                            />
-                            {adressetype === 'norsk' ? (
-                                <div className="grid gap-4 sm:grid-cols-4">
-                                    <TextField
-                                        className="sm:col-span-2"
-                                        label="Gatenavn og nummer"
-                                        {...register('gate')}
-                                        error={getFieldState('gate', formState).error?.message}
-                                    />
-                                    <TextField
-                                        label="Postnummer"
-                                        {...register('postnummer')}
-                                        inputMode="numeric"
-                                        maxLength={4}
-                                        error={
-                                            getFieldState('postnummer', formState).error?.message
-                                        }
-                                    />
-                                    <TextField
-                                        label="Sted"
-                                        readOnly
-                                        value={poststeder.data?.[postnummer] ?? ''}
-                                        error={
-                                            poststeder.isError
-                                                ? 'Kunne ikke hente poststed'
-                                                : undefined
-                                        }
-                                    />
-                                </div>
-                            ) : (
-                                <TextField
-                                    label="Full adresse"
-                                    description="Skriv gatenavn, nummer, postnummer og poststed"
-                                    {...register('adresse')}
-                                    error={getFieldState('adresse', formState).error?.message}
-                                />
-                            )}
+                            <FormProvider {...form}>
+                                <ManuelleAdressefelter />
+                            </FormProvider>
                         </>
                     )}
                     {lagreMottakerAdresse.isError && (
-                        <LocalAlert size="small" status="error" role="alert">
-                            <LocalAlert.Header>
-                                <LocalAlert.Title as="h2">
-                                    {lagreMottakerAdresse.error.response?.data?.tittel ??
-                                        'Kunne ikke lagre adressen'}
-                                </LocalAlert.Title>
-                            </LocalAlert.Header>
-                            {lagreMottakerAdresse.error.response?.data?.melding && (
-                                <LocalAlert.Content>
-                                    {lagreMottakerAdresse.error.response.data.melding}
-                                </LocalAlert.Content>
-                            )}
-                        </LocalAlert>
+                        <BrevmottakerFeil
+                            tittel={
+                                lagreMottakerAdresse.error.response?.data?.tittel ??
+                                'Kunne ikke lagre adressen'
+                            }
+                            melding={lagreMottakerAdresse.error.response?.data?.melding}
+                        />
                     )}
                 </Modal.Body>
                 <Modal.Footer className="gap-4">
