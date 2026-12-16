@@ -4,15 +4,14 @@ import type { HovedmottakerAdresse } from '@/generated-new';
 
 import { CopyButton, Tag, VStack } from '@navikt/ds-react';
 
-import { useBehandling } from '@/context/BehandlingContext';
 import { useFagsak } from '@/context/FagsakContext';
 import { ToggleName, useToggle } from '@/context/TogglesContext';
 import { formatterDatostring, hentAlder } from '@/utils';
 import { formatterOrgNummer } from '@/utils/formatter';
 import { Hendelser, Sporingskontekst, sporHendelse } from '@/utils/sporing';
 
-import { Adressefelt } from './Adressefelt';
-import { BrevmottakerBoks } from './BrevmottakerBoks';
+import { Adressevisning } from '../adresse/Adressefelt';
+import { BrevmottakerBoks } from '../BrevmottakerBoks';
 import { RedigerAdresse } from './RedigerAdresse';
 
 const erDNummer = (personIdent: string): boolean => personIdent.charAt(0) > '3';
@@ -33,23 +32,23 @@ const mapKjønn = (kjønn: KjønnEnum): string => {
 };
 
 type Props = {
-    hovedmottaker?: HovedmottakerAdresse;
+    mottaker?: HovedmottakerAdresse;
+    kanEndres: boolean;
 };
 
-export const Mottaker: FC<Props> = ({ hovedmottaker }: Props) => {
+export const Mottaker: FC<Props> = ({ mottaker, kanEndres }: Props) => {
     const { bruker, institusjon } = useFagsak();
-    const { kanEndres } = useBehandling();
-    const brevmottakerePåskrudd = useToggle(ToggleName.Brevmottakere);
+    const påskrudd = useToggle(ToggleName.Brevmottakere);
     return (
         <BrevmottakerBoks tittel="Mottaker">
             <VStack gap="space-4" className="col-span-2">
                 <dt>Navn</dt>
                 <dd>{bruker.navn}</dd>
             </VStack>
-            {hovedmottaker && brevmottakerePåskrudd && (
-                <Adressefelt {...hovedmottaker}>
-                    {kanEndres && <RedigerAdresse adresse={hovedmottaker} />}
-                </Adressefelt>
+            {mottaker && påskrudd && (
+                <Adressevisning {...mottaker}>
+                    {kanEndres && <RedigerAdresse adresse={mottaker} />}
+                </Adressevisning>
             )}
             {bruker.fødselsdato && (
                 <VStack gap="space-4" className="col-start-1">
