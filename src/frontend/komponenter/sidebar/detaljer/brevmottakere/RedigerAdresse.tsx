@@ -4,7 +4,7 @@ import type { BrevmottakerEndreHovedmottakerError, HovedmottakerAdresse } from '
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PencilIcon } from '@navikt/aksel-icons';
-import { Button, InlineMessage, LocalAlert, Modal, TextField } from '@navikt/ds-react';
+import { Button, HGrid, InlineMessage, LocalAlert, Modal, TextField } from '@navikt/ds-react';
 import { ComboboxSingle, RadioCard, RadioCardGroup } from '@navikt/ds-react/PREVIEW';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
@@ -120,10 +120,10 @@ const Adressemodal: FC<ModalProps> = ({ adresse, lukk }: ModalProps) => {
                                 : velgLand(getValues('land') ?? 'NO')
                         }
                     >
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <HGrid gap="space-16" className="sm:grid-cols-2">
                             <RadioCard value="freg">Adressen fra Folkeregisteret</RadioCard>
                             <RadioCard value="manuell">Registrer manuell adresse</RadioCard>
-                        </div>
+                        </HGrid>
                     </RadioCardGroup>
                     {adressetype !== 'freg' && (
                         <>
