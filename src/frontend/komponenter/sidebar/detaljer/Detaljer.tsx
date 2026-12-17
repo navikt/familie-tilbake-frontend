@@ -6,14 +6,17 @@ import { useBehandling } from '@/context/BehandlingContext';
 
 import { Brevmottakere } from './brevmottakere/Brevmottakere';
 import { Faktaboks } from './Faktaboks';
+import { KravgrunnlagBortfaltBoks } from './KravgrunnlagBortfaltBoks';
 import { Revurderingsboks } from './Revurderingsboks';
 import { VenterPåKravgrunnlagBoks } from './VenterPåKravgrunnlagBoks';
 
 export const Detaljer: FC = () => {
-    const { behandlingsårsakstype, kanEndres, tilbakekrevingRevurdering, venter } = useBehandling();
+    const { behandlingsårsakstype, kanEndres, status, tilbakekrevingRevurdering, venter } =
+        useBehandling();
 
     return (
         <VStack gap="space-24">
+            {status === 'AVSLUTTET_KRAVGRUNNLAG_BORTFALT' && <KravgrunnlagBortfaltBoks />}
             {venter?.grunn === 'SPERRET_VENTER_PÅ_OPPDATERING_FRA_ØKONOMI' && (
                 <VenterPåKravgrunnlagBoks />
             )}
