@@ -24,9 +24,13 @@ export const behandlingsstatuser: Record<BehandlingstatusEnum, string> = {
     FATTER_VEDTAK: 'Fatter vedtak',
     IVERKSETTER_VEDTAK: 'Iverksetter vedtak',
     AVSLUTTET: 'Avsluttet',
+    AVSLUTTET_KRAVGRUNNLAG_BORTFALT: 'Avsluttet',
     JOURNALFØR_VEDTAK: 'Journalfører vedtak',
     DISTRIUBER_VEDTAK: 'Distribuerer vedtak',
 };
+
+export const erBehandlingAvsluttet = (status: BehandlingstatusEnum): boolean =>
+    status === 'AVSLUTTET' || status === 'AVSLUTTET_KRAVGRUNNLAG_BORTFALT';
 
 export const behandlingsresultater: Record<BehandlingsresultatstypeEnum, string> = {
     INGEN_TILBAKEBETALING: 'Ingen tilbakekreving',

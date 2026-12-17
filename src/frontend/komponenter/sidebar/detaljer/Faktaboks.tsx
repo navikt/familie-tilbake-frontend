@@ -55,6 +55,7 @@ const STATUS_COLOR: Record<BehandlingstatusEnum, AkselColor> = {
     JOURNALFØR_VEDTAK: 'neutral',
     DISTRIUBER_VEDTAK: 'neutral',
     AVSLUTTET: 'success',
+    AVSLUTTET_KRAVGRUNNLAG_BORTFALT: 'success',
 } satisfies Record<BehandlingstatusEnum, AkselColor>;
 
 type StatusProps = {

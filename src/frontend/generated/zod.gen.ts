@@ -826,6 +826,7 @@ export const zForrigeBehandlingsstatusEnum = z.enum([
     'DISTRIUBERER_VEDTAK',
     'IVERKSETTER_VEDTAK',
     'AVSLUTTET',
+    'AVSLUTTET_KRAVGRUNNLAG_BORTFALT',
 ]);
 
 export const zBrevtypeEnum = z.enum([
@@ -1711,6 +1712,7 @@ export const zRessursListRevurderingsårsaksoversikt = z.object({
 
 export const zBehandlingstatusEnum = z.enum([
     'AVSLUTTET',
+    'AVSLUTTET_KRAVGRUNNLAG_BORTFALT',
     'FATTER_VEDTAK',
     'IVERKSETTER_VEDTAK',
     'OPPRETTET',
@@ -1758,6 +1760,7 @@ export const zRessursListFagsystemVedtak = z.object({
 
 export const zStatusEnum2 = z.enum([
     'AVSLUTTET',
+    'AVSLUTTET_KRAVGRUNNLAG_BORTFALT',
     'FATTER_VEDTAK',
     'IVERKSETTER_VEDTAK',
     'OPPRETTET',

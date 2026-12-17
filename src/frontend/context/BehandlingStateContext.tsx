@@ -4,6 +4,7 @@ import type { BehandlingsstegsinfoDto, StegEnum } from '@/generated/types.gen';
 import { createContext, use, useMemo, useState } from 'react';
 
 import { type UseUlagretEndringerReturn, useUlagretEndringer } from '@/hooks/useUlagretEndringer';
+import { erBehandlingAvsluttet } from '@/typer/behandling';
 import { SYNLIGE_STEG } from '@/utils/sider';
 
 import { useBehandling } from './BehandlingContext';
@@ -53,7 +54,7 @@ export const BehandlingStateProvider = ({ children }: Props): ReactElement => {
         );
 
         return (
-            behandling.status === 'AVSLUTTET' ||
+            erBehandlingAvsluttet(behandling.status) ||
             behandling.erBehandlingPåVent ||
             behandling.kanEndres === false ||
             behandling.behandlingsstegsinfo.some(
@@ -73,7 +74,7 @@ export const BehandlingStateProvider = ({ children }: Props): ReactElement => {
     }, [behandling]);
 
     const aktivtSteg = useMemo((): BehandlingsstegsinfoDto | undefined => {
-        if (behandling.status === 'AVSLUTTET') {
+        if (erBehandlingAvsluttet(behandling.status)) {
             return undefined;
         }
         const steg = behandling.behandlingsstegsinfo.find(

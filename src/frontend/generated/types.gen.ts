@@ -1594,7 +1594,8 @@ export type ForrigeBehandlingsstatusEnum =
     | 'JOURNALFØRER_VEDTAK'
     | 'DISTRIUBERER_VEDTAK'
     | 'IVERKSETTER_VEDTAK'
-    | 'AVSLUTTET';
+    | 'AVSLUTTET'
+    | 'AVSLUTTET_KRAVGRUNNLAG_BORTFALT';
 
 export type BrevtypeEnum = 'VARSEL_BREV' | 'VARSELBREV' | 'VEDTAKSBREV' | 'INFORMASJONSBREV';
 
@@ -1903,6 +1904,7 @@ export type GetårsakstypeEnum =
 
 export type BehandlingstatusEnum =
     | 'AVSLUTTET'
+    | 'AVSLUTTET_KRAVGRUNNLAG_BORTFALT'
     | 'FATTER_VEDTAK'
     | 'IVERKSETTER_VEDTAK'
     | 'OPPRETTET'
@@ -1914,6 +1916,7 @@ export type FagsystemTypeEnum = 'TILBAKEKREVING';
 
 export type StatusEnum2 =
     | 'AVSLUTTET'
+    | 'AVSLUTTET_KRAVGRUNNLAG_BORTFALT'
     | 'FATTER_VEDTAK'
     | 'IVERKSETTER_VEDTAK'
     | 'OPPRETTET'

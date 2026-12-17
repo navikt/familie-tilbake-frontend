@@ -8,6 +8,7 @@ import { useApp } from '@/context/AppContext';
 import { useBehandling } from '@/context/BehandlingContext';
 import { useBehandlingState } from '@/context/BehandlingStateContext';
 import { useFagsak } from '@/context/FagsakContext';
+import { erBehandlingAvsluttet } from '@/typer/behandling';
 
 import { EndreEnhet } from './endre-enhet/EndreEnhet';
 import { Gjenoppta } from './gjenoppta/Gjenoppta';
@@ -36,7 +37,9 @@ export const Behandlingsmeny: FC = () => {
         erStegBehandlet('FATTE_VEDTAK') || aktivtSteg?.behandlingssteg === 'FATTE_VEDTAK';
 
     const erBehandlingenAktiv =
-        behandling.status !== 'AVSLUTTET' && !vedtakFattetEllerFattes && behandling.kanEndres;
+        !erBehandlingAvsluttet(behandling.status) &&
+        !vedtakFattetEllerFattes &&
+        behandling.kanEndres;
     const erSattPåvent = behandling.erBehandlingPåVent || ventegrunn;
     const kanEndreEnhet = fagsystem === 'BA';
     return (

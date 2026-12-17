@@ -20,6 +20,7 @@ import { useBehandlingState } from '@/context/BehandlingStateContext';
 import { hentBehandlingQueryKey } from '@/generated/@tanstack/react-query.gen';
 import { behandlingHentVedtaksresultatQueryKey } from '@/generated-new/@tanstack/react-query.gen';
 import { useVisGlobalAlert } from '@/stores/globalAlertStore';
+import { erBehandlingAvsluttet } from '@/typer/behandling';
 import { byggFeiletRessurs, byggHenterRessurs, type Ressurs, RessursStatus } from '@/typer/ressurs';
 import { hentFrontendFeilmelding, sorterFeilutbetaltePerioder } from '@/utils';
 import { useStegNavigering } from '@/utils/sider';
@@ -38,7 +39,7 @@ const utledValgtPeriode = (
     });
     const skalViseÅpentVurderingspanel =
         skjemaPerioder.length > 0 &&
-        (behandlingStatus === 'FATTER_VEDTAK' || behandlingStatus === 'AVSLUTTET');
+        (behandlingStatus === 'FATTER_VEDTAK' || erBehandlingAvsluttet(behandlingStatus));
 
     const sisteVurdertePeriode = [...skjemaPerioder]
         .reverse()

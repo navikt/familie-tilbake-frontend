@@ -49,6 +49,7 @@ describe('Faktaboks', () => {
         ['JOURNALFØR_VEDTAK', 'neutral'],
         ['DISTRIUBER_VEDTAK', 'neutral'],
         ['AVSLUTTET', 'success'],
+        ['AVSLUTTET_KRAVGRUNNLAG_BORTFALT', 'success'],
     ])('Status tag variant %s', (status, forventetDataColor) => {
         renderFaktaboks({ status });
         expect(screen.getByText(behandlingsstatuser[status], { selector: 'span' })).toHaveAttribute(

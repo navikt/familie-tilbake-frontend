@@ -14,6 +14,7 @@ import { ActionBarSkeleton } from '@/komponenter/action-bar/ActionBarSkeleton';
 import { StegErrorBoundary } from '@/komponenter/error-boundary/StegErrorBoundary';
 import { lazyImportMedRetry } from '@/komponenter/feilInnlasting/FeilInnlasting';
 import { FixedAlert } from '@/komponenter/fixedAlert/FixedAlert';
+import { KravgrunnlagBortfaltModal } from '@/komponenter/modal/kravgrunnlag-bortfalt/KravgrunnlagBortfaltModal';
 import { NyttKravgrunnlagModal } from '@/komponenter/modal/nytt-kravgrunnlag/NyttKravgrunnlagModal';
 import { PåVentModal } from '@/komponenter/modal/på-vent/PåVentModal';
 import { VenterPåKravgrunnlagModal } from '@/komponenter/modal/venter-på-kravgrunnlag/VenterPåKravgrunnlagModal';
@@ -374,6 +375,9 @@ export const BehandlingContainer: FC = () => {
         <>
             {behandling.venter?.grunn === 'SPERRET_VENTER_PÅ_OPPDATERING_FRA_ØKONOMI' && (
                 <VenterPåKravgrunnlagModal key={behandling.behandlingId} />
+            )}
+            {behandling.status === 'AVSLUTTET_KRAVGRUNNLAG_BORTFALT' && (
+                <KravgrunnlagBortfaltModal key={behandling.behandlingId} />
             )}
             {behandling.endretKravgrunnlag && visNyttKravgrunnlagModal && (
                 <NyttKravgrunnlagModal
