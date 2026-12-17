@@ -325,12 +325,7 @@ export const brevmottakerFormDataSchema = brevmottakerFormDataInputSchema.transf
 );
 
 type AdresseDataUnion =
-    | BrukerMedUtenlandskAdresseData
-    | DødsboData
-    | FullmektigData
-    | VergeData
-    | null
-    | undefined;
+    BrukerMedUtenlandskAdresseData | DødsboData | FullmektigData | VergeData | null | undefined;
 
 const withNullCheck =
     <T extends NonNullable<AdresseDataUnion>>(

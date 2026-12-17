@@ -21,9 +21,7 @@ type Props = {
 };
 
 export type Innloggingsstatus =
-    | { status: 'laster' }
-    | { status: 'innlogget' }
-    | { status: 'feilet'; httpStatus?: number };
+    { status: 'laster' } | { status: 'innlogget' } | { status: 'feilet'; httpStatus?: number };
 
 type AuthProviderExports = {
     innloggingsstatus: Innloggingsstatus;
