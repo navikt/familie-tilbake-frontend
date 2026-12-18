@@ -1,21 +1,23 @@
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import type { Tilleggsmottaker as TilleggsmottakerData } from '@/generated-new';
 
 import { VStack } from '@navikt/ds-react';
 
 import { formatterOrgNummer } from '@/utils/formatter';
 
-import { Adressefelt } from './Adressefelt';
-import { BrevmottakerBoks } from './BrevmottakerBoks';
+import { Adressevisning } from '../adresse/Adressefelt';
+import { BrevmottakerBoks } from '../BrevmottakerBoks';
 
 type Props = {
     tilleggsmottaker: TilleggsmottakerData;
+    handlinger?: ReactNode;
 };
 
-export const Tilleggsmottaker: FC<Props> = ({ tilleggsmottaker }: Props) => {
+export const Tilleggsmottaker: FC<Props> = ({ tilleggsmottaker, handlinger }: Props) => {
     const { mottaker } = tilleggsmottaker;
     return (
         <BrevmottakerBoks
+            handlinger={handlinger}
             tittel={tilleggsmottaker.tilleggsmottakerType === 'verge' ? 'Verge' : 'Fullmektig'}
         >
             {mottaker.navn !== null && (
@@ -24,7 +26,7 @@ export const Tilleggsmottaker: FC<Props> = ({ tilleggsmottaker }: Props) => {
                     <dd>{mottaker.navn}</dd>
                 </VStack>
             )}
-            {mottaker.mottakerType === 'manuell' && <Adressefelt {...mottaker.mottaker} />}
+            {mottaker.mottakerType === 'manuell' && <Adressevisning {...mottaker.mottaker} />}
             {mottaker.mottakerType === 'organisasjon' && (
                 <>
                     <VStack gap="space-4" className="col-span-2">

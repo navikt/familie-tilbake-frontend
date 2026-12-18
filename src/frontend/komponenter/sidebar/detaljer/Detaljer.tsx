@@ -13,7 +13,7 @@ export const Detaljer: FC = () => {
     const { behandlingsårsakstype, kanEndres, tilbakekrevingRevurdering, venter } = useBehandling();
 
     return (
-        <VStack gap="space-24">
+        <VStack gap="space-16">
             {venter?.grunn === 'SPERRET_VENTER_PÅ_OPPDATERING_FRA_ØKONOMI' && (
                 <VenterPåKravgrunnlagBoks />
             )}
