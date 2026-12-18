@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 
 import { BodyLong, Button, Modal } from '@navikt/ds-react';
-import { useState } from 'react';
+import { useRef } from 'react';
 
 import {
     KRAVGRUNNLAG_BORTFALT_BESKRIVELSE,
@@ -10,13 +10,13 @@ import {
 import { MODAL_BREDDE } from '@/utils/modalUtils';
 
 export const KravgrunnlagBortfaltModal: FC = () => {
-    const [erÅpen, setErÅpen] = useState(true);
-    const lukk = (): void => setErÅpen(false);
+    const dialogRef = useRef<HTMLDialogElement>(null);
 
     return (
         <Modal
-            open={erÅpen}
-            onClose={lukk}
+            ref={dialogRef}
+            open
+            onClose={undefined}
             header={{ heading: KRAVGRUNNLAG_BORTFALT_TITTEL, closeButton: false }}
             portal
             className={MODAL_BREDDE}
@@ -25,7 +25,7 @@ export const KravgrunnlagBortfaltModal: FC = () => {
                 <BodyLong>{KRAVGRUNNLAG_BORTFALT_BESKRIVELSE}</BodyLong>
             </Modal.Body>
             <Modal.Footer>
-                <Button size="small" onClick={lukk}>
+                <Button size="small" onClick={(): void => dialogRef.current?.close()}>
                     Lukk
                 </Button>
             </Modal.Footer>
