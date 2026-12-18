@@ -45,40 +45,20 @@ Saksbehandlerapplikasjon for tilbakekreving etter folketrygdloven § 22-15. Appl
 
 ## Forutsetninger
 
-- [Node.js](https://nodejs.org/) >= 24 (LTS)
-- [pnpm](https://pnpm.io/installation) >= 11
-- [Docker](https://www.docker.com/) eller [Colima](https://github.com/abiosoft/colima) (for Redis, Wonderwall og Texas)
-- Tilgang til GitHub Packages for `@nais/apm`
+Følg [Team Tilbakes felles onboarding](https://github.com/navikt/team-tilbake#onboarding-for-utviklere-på-mac) før du starter. Den dekker Nav-tilgang, oppsett av nvm, Node.js og pnpm, Docker med Colima eller Podman, og autentisering mot GitHub Packages.
+
+- Bruk **Node.js 24** og pnpm-versjonen angitt i `packageManager` i [`package.json`](package.json).
+- Følg oppsettet for GitHub Packages i teamguiden. Dette repoet bruker det registeret for `@nais/apm`.
 
 ## Kom i gang
 
 ### 1. Installer avhengigheter
 
-Pakken `@nais/apm` hentes fra GitHub Packages. På en ny maskin må du konfigurere autentisering én gang:
-
-1. Opprett et **personal access token (classic)** med `read:packages` under [GitHub-tokeninnstillinger](https://github.com/settings/tokens). Autoriser tokenet for organisasjonens SSO dersom det kreves.
-2. Legg tokenet i en miljøvariabel i `~/.zshrc`:
-
-   ```zsh
-   export GITHUB_TOKEN="DITT_GITHUB_TOKEN"
-   ```
-
-3. Last inn miljøvariabelen og konfigurer pnpm:
-
-   ```zsh
-   source ~/.zshrc
-   pnpm config set //npm.pkg.github.com/:_authToken "$GITHUB_TOKEN" --location=user
-   ```
-
-I GitHub Actions brukes den innebygde `GITHUB_TOKEN` med `packages: read`.
-
-Installer deretter avhengighetene:
-
 ```bash
 pnpm install
 ```
 
-Får du `ERR_PNPM_FETCH_401` med «No authorization header was set» for `@nais/apm`, mangler autentiseringen mot GitHub Packages. Følg innloggingsstegene over og kjør `pnpm install` på nytt.
+Får du `ERR_PNPM_FETCH_401` for `@nais/apm`, sjekk autentiseringen mot GitHub Packages i teamguiden før du prøver igjen.
 
 ### 2. Sett opp miljøvariabler
 
@@ -104,9 +84,9 @@ pnpm start:dev
 
 Bundler backend (esbuild → `node_dist/server.js`) og starter Express-serveren på port `8000`. Wonderwall eksponerer applikasjonen på [http://localhost:4000](http://localhost:4000).
 
-### 5. Start backend-API
+### Valgfritt: Kjør mot lokal backend
 
-Som standard går lokal frontend mot dev-backend. For å bruke backend lokalt i stedet, endre `ENV` til `local` og `TILBAKE_SCOPE` til `api://dev-gcp.tilbake.tilbakekreving-backend-lokal/.default` i `.env`. Start da [familie-tilbake](https://github.com/navikt/familie-tilbake) lokalt med `LauncherLocalPostgres`. For testdata, se [familie-tilbake-e2e](https://github.com/navikt/familie-tilbake-e2e).
+Som standard bruker lokal frontend dev-backend. For å kjøre mot lokal backend, bruk innstillingene under [Miljøvariabler](#miljøvariabler) og start [familie-tilbake](https://github.com/navikt/familie-tilbake) med `LauncherLocalPostgres`. For testdata, se [familie-tilbake-e2e](https://github.com/navikt/familie-tilbake-e2e).
 
 ## Miljøvariabler
 
