@@ -10,9 +10,9 @@ export const VenterPåKravgrunnlagBoks: FC = () => {
     return (
         <section
             aria-label={VENTER_PÅ_KRAVGRUNNLAG_TITTEL}
-            className="flex flex-col gap-2 rounded-xl border border-ax-border-info-subtle bg-ax-bg-info-soft p-4"
+            className="flex flex-col gap-4 rounded-xl border border-ax-border-brand-beige-subtle bg-ax-bg-brand-beige-moderate p-4"
         >
-            <Heading level="2" size="small">
+            <Heading level="2" size="xsmall">
                 {VENTER_PÅ_KRAVGRUNNLAG_TITTEL}
             </Heading>
             <BodyLong size="small">{beskrivelse}</BodyLong>
