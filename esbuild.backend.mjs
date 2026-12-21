@@ -14,5 +14,6 @@ await build({
     target: 'node24',
     packages: 'external',
     sourcemap: true,
+    sourcesContent: false,
     logLevel: 'info',
 });
