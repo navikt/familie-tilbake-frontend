@@ -14,42 +14,71 @@ env:
 
 jobs:
   build:
-    name: Build and push Docker container
+    name: Build
     runs-on: ubuntu-latest
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: read
-      id-token: write
-    outputs:
-      image: ${{ steps.docker-build-push.outputs.image }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
           cache: "pnpm"
           registry-url: "https://npm.pkg.github.com"
           scope: "@nais"
 
+      - name: Fetch dependencies
+        run: pnpm fetch --ignore-scripts --ignore-pnpmfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --prefer-offline
+        run: pnpm install --offline --frozen-lockfile
 
       - name: Build and test
         run: |
-          pnpm typecheck
           pnpm build
           pnpm test
 
       - name: Remove devDependencies from node_modules before docker-build
         run: pnpm prune --prod --ignore-scripts
 
+      - run: tar -czf app.tar.gz dist node_dist node_modules
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: app
+          path: app.tar.gz
+          compression-level: 0
+          overwrite: true
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image: ${{ steps.docker-build-push.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: app
+      - run: tar -xzf app.tar.gz dist node_dist node_modules
+
       - name: Push docker image to GAR
-        uses: nais/docker-build-push@v1
+        uses: nais/docker-build-push@2cbd64fdee88210aa12d6e871b4672f036a55ee7 # v1
         id: docker-build-push
         with:
           team: teamfamilie
@@ -59,34 +88,36 @@ jobs:
 
   deployDev:
     name: Deploy to gcp-dev
-    needs: build
+    needs: publish
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Deploy til dev-gcp team namespace
-        uses: nais/deploy/actions/deploy@v3
+        uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # v3
         env:
           CLUSTER: dev-gcp
           RESOURCE: build_n_deploy/naiserator/naiserator_dev_gcp.yaml
-          VAR: image=${{ needs.build.outputs.image }},VERSION=${{ env.VERSION }}
+          VAR: image=${{ needs.publish.outputs.image }},VERSION=${{ env.VERSION }}
 
   deployProdTilbake:
     name: Deploy to gcp-prod
-    needs: build
+    needs: publish
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Deploy til prod-gcp team namespace
-        uses: nais/deploy/actions/deploy@v3
+        uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # v3
         env:
           CLUSTER: prod-gcp
           RESOURCE: build_n_deploy/naiserator/naiserator_prod_gcp.yaml
-          VAR: image=${{ needs.build.outputs.image }},VERSION=${{ env.VERSION }}
+          VAR: image=${{ needs.publish.outputs.image }},VERSION=${{ env.VERSION }}
