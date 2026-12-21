@@ -1,9 +1,5 @@
 import type { BrevmottakereDto } from '@/generated';
-import type {
-    HovedmottakerAdresse,
-    Tilleggsmottaker,
-    TilleggsmottakerWritable,
-} from '@/generated-new';
+import type { HovedmottakerAdresse, Tilleggsmottaker } from '@/generated-new';
 
 import { zHovedmottakerAdresse, zTilleggsmottaker } from '@/generated-new/zod.gen';
 
@@ -24,8 +20,3 @@ export const lesBrevmottakere = (
           })
         : undefined,
 });
-
-export const serialiserTilleggsmottaker = (
-    { tilleggsmottakerType, mottaker }: TilleggsmottakerWritable,
-    id?: string
-): string => JSON.stringify({ id, tilleggsmottaker: tilleggsmottakerType, mottaker });

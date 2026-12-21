@@ -17,7 +17,6 @@ import {
 
 import { ManuelleAdressefelter } from '../adresse/ManuelleAdressefelter';
 import { BrevmottakerFeil } from '../BrevmottakerFeil';
-import { serialiserTilleggsmottaker } from '../brevmottakerMapping';
 import { tilleggsmottakerSchema } from './tilleggsmottakerSchema';
 
 export const leggTilTittel = 'Legg til verge eller fullmektig';
@@ -67,13 +66,17 @@ export const TilleggsmottakerModal: FC<Props> = ({ modus, tilleggsmottaker, lukk
             leggTil.mutate({
                 body,
                 path: { tilbakekrevingId },
-                bodySerializer: (): string => serialiserTilleggsmottaker(body),
             });
         if (modus === 'rediger')
             rediger.mutate({
                 body,
                 path: { tilbakekrevingId, brevmottakerId: tilleggsmottaker.id },
-                bodySerializer: (): string => serialiserTilleggsmottaker(body, tilleggsmottaker.id),
+                bodySerializer: (): string =>
+                    JSON.stringify({
+                        id: tilleggsmottaker.id,
+                        tilleggsmottaker: body.tilleggsmottakerType,
+                        mottaker: body.mottaker,
+                    }),
             });
     });
 

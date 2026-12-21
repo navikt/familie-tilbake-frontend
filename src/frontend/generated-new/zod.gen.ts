@@ -595,6 +595,13 @@ export const zFullmektig = z.object({
     mottaker: zFullmektigMottaker,
 });
 
+/**
+ * The template for omitting properties.
+ */
+export const zOpprettFullmektig = z.object({
+    mottaker: zFullmektigMottaker,
+});
+
 export const zUttalelseVurdering = z.union([
     z
         .object({
@@ -741,6 +748,18 @@ export const zBeregningsresultat = z.object({
 export const zVergeMottaker = z.discriminatedUnion('mottakerType', [
     zManuellAdresse.extend({ mottakerType: z.literal('manuell') }),
     zPerson.extend({ mottakerType: z.literal('person') }),
+]);
+
+/**
+ * The template for omitting properties.
+ */
+export const zOpprettVerge = z.object({
+    mottaker: zVergeMottaker,
+});
+
+export const zOpprettTilleggsmottaker = z.discriminatedUnion('tilleggsmottakerType', [
+    zOpprettFullmektig.extend({ tilleggsmottakerType: z.literal('fullmektig') }),
+    zOpprettVerge.extend({ tilleggsmottakerType: z.literal('verge') }),
 ]);
 
 export const zVerge = z.object({
@@ -1106,6 +1125,13 @@ export const zFullmektigWritable = z.object({
     mottaker: zFullmektigMottakerWritable,
 });
 
+/**
+ * The template for omitting properties.
+ */
+export const zOpprettFullmektigWritable = z.object({
+    mottaker: zFullmektigMottakerWritable,
+});
+
 export const zRotElementWritable = z.discriminatedUnion('type', [
     zRentekstElement.extend({ type: z.literal('rentekst') }),
     zUnderavsnittElement.extend({ type: z.literal('underavsnitt') }),
@@ -1299,6 +1325,18 @@ export const zVedtaksbrevRedigerbareDataWritable = z.object({
 export const zVergeMottakerWritable = z.discriminatedUnion('mottakerType', [
     zManuellAdresse.extend({ mottakerType: z.literal('manuell') }),
     zPersonWritable.extend({ mottakerType: z.literal('person') }),
+]);
+
+/**
+ * The template for omitting properties.
+ */
+export const zOpprettVergeWritable = z.object({
+    mottaker: zVergeMottakerWritable,
+});
+
+export const zOpprettTilleggsmottakerWritable = z.discriminatedUnion('tilleggsmottakerType', [
+    zOpprettFullmektigWritable.extend({ tilleggsmottakerType: z.literal('fullmektig') }),
+    zOpprettVergeWritable.extend({ tilleggsmottakerType: z.literal('verge') }),
 ]);
 
 export const zVergeWritable = z.object({
@@ -1619,7 +1657,7 @@ export const zBrevmottakerHentBrevmottakerePath = z.object({
  */
 export const zBrevmottakerHentBrevmottakereResponse = zBrevmottakere;
 
-export const zBrevmottakerLeggTilTilleggsmottakerBody = zTilleggsmottakerWritable;
+export const zBrevmottakerLeggTilTilleggsmottakerBody = zOpprettTilleggsmottakerWritable;
 
 export const zBrevmottakerLeggTilTilleggsmottakerPath = z.object({
     tilbakekrevingId: z.string(),

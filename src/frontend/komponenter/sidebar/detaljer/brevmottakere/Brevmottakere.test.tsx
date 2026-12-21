@@ -1,10 +1,12 @@
+import type { InternalAxiosRequestConfig } from 'axios';
 import type { Tilleggsmottaker } from '@/generated-new';
 
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { BehandlingContext } from '@/context/BehandlingContext';
 import { ToggleName } from '@/context/TogglesContext';
+import { client } from '@/generated-new/client.gen';
 import { lagBehandling } from '@/testdata/behandlingFactory';
 import { lagFagsak } from '@/testdata/fagsakFactory';
 import { TestTogglesProvider } from '@/testdata/togglesContextFactory';
@@ -83,6 +85,40 @@ describe('Brevmottakere', () => {
         await user.click(dialog.getByRole('radio', { name: 'Fullmektig' }));
         expect(dialog.queryByText('Velg mottakertype')).not.toBeInTheDocument();
         expect(dialog.getByRole('textbox', { name: 'Navn' })).toBeVisible();
+    });
+
+    test('sender tilleggsmottakerType ved opprettelse av verge', async () => {
+        const { defaults } = client.instance;
+        const opprinneligAdapter = defaults.adapter;
+        onTestFinished(() => {
+            defaults.adapter = opprinneligAdapter;
+        });
+        const sendForespørsel = vi.fn(async (config: InternalAxiosRequestConfig) => ({
+            config,
+            status: 201,
+            statusText: 'Created',
+            headers: {},
+            data: null,
+        }));
+        defaults.adapter = sendForespørsel;
+
+        const user = userEvent.setup();
+        renderBrevmottakere(null);
+        await user.click(screen.getByRole('button', { name: leggTil }));
+        const dialog = within(screen.getByRole('dialog', { name: leggTil }));
+        const { navn, mottaker: adresse } = verge.mottaker;
+        await user.click(dialog.getByRole('radio', { name: 'Verge' }));
+        await user.type(dialog.getByRole('textbox', { name: 'Navn' }), navn);
+        await user.type(dialog.getByRole('textbox', { name: 'Gatenavn og nummer' }), adresse.gate);
+        await user.type(dialog.getByRole('textbox', { name: 'Postnummer' }), adresse.postnummer);
+        await user.click(dialog.getByRole('button', { name: 'Legg til' }));
+
+        await waitFor(() => {
+            expect(JSON.parse(sendForespørsel.mock.lastCall?.[0].data ?? 'null')).toEqual({
+                tilleggsmottakerType: 'verge',
+                mottaker: expect.anything(),
+            });
+        });
     });
 
     test('hindrer en ekstra tilleggsmottaker og viser melding', async () => {

@@ -468,8 +468,30 @@ export type OppdaterFaktaPeriode = {
     rettsligGrunnlag: Array<RettsligGrunnlag>;
 };
 
+/**
+ * The template for omitting properties.
+ */
+export type OpprettFullmektig = {
+    mottaker: FullmektigMottaker;
+};
+
 export type OpprettRevurderingResponse = {
     url: string;
+};
+
+export type OpprettTilleggsmottaker =
+    | ({
+          tilleggsmottakerType: 'fullmektig';
+      } & OpprettFullmektig)
+    | ({
+          tilleggsmottakerType: 'verge';
+      } & OpprettVerge);
+
+/**
+ * The template for omitting properties.
+ */
+export type OpprettVerge = {
+    mottaker: VergeMottaker;
 };
 
 export type Oppsummeringsdata = {
@@ -1097,6 +1119,28 @@ export type NeiSaerligeGrunnerWritable = {
 
 export type NyPeriodeWritable = {
     beløp: number;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type OpprettFullmektigWritable = {
+    mottaker: FullmektigMottakerWritable;
+};
+
+export type OpprettTilleggsmottakerWritable =
+    | ({
+          tilleggsmottakerType: 'fullmektig';
+      } & OpprettFullmektigWritable)
+    | ({
+          tilleggsmottakerType: 'verge';
+      } & OpprettVergeWritable);
+
+/**
+ * The template for omitting properties.
+ */
+export type OpprettVergeWritable = {
+    mottaker: VergeMottakerWritable;
 };
 
 export type OrganisasjonWritable = {
@@ -2197,7 +2241,7 @@ export type BrevmottakerHentBrevmottakereResponse =
     BrevmottakerHentBrevmottakereResponses[keyof BrevmottakerHentBrevmottakereResponses];
 
 export type BrevmottakerLeggTilTilleggsmottakerData = {
-    body: TilleggsmottakerWritable;
+    body: OpprettTilleggsmottakerWritable;
     path: {
         tilbakekrevingId: string;
     };
