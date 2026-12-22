@@ -51,6 +51,9 @@ const Dokument: FC<DokumentProps> = ({ pdfdata }: DokumentProps) => {
             // biome-ignore lint/style/noNonNullAssertion: backend svarer aldri med null data ved suksess
             const pdfSrc = handlePdfData(pdfdata.data!);
             return (
+                // Sandbox kan blokkere PDF-visningen i Chromium.
+                // Fjern iframen og unntaket når gammel modell er borte.
+                // react-doctor-disable-next-line react-doctor/iframe-missing-sandbox
                 <iframe
                     className="h-full w-full"
                     title="Dokument"
