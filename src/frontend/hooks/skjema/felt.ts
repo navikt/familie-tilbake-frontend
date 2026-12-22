@@ -5,6 +5,8 @@
  * refaktor av skjemaløsningen — typisk migrering til react-hook-form + zod, som allerede
  * er valgt retning i prosjektet. Inntil videre må hooken beholdes som den er for å unngå
  * å bryte alle skjemaer som bruker den.
+ * Unntakene for no-effect-with-fresh-deps gjelder bare gammel modell.
+ * I ny modell erstattes useFelt av react-hook-form.
  *
  * Exhaustive-deps-reglene er også skrudd av her fordi useCallback/useMemo-kallene
  * bevisst bruker et subsett av avhengighetene for å unngå at memoiseringen blir meningsløs
@@ -124,6 +126,7 @@ export const useFelt = <Verdi = string>({
 
             validerOgSettFelt(normalisertVerdi as Verdi);
         },
+        // react-doctor-disable-next-line react-doctor/no-effect-with-fresh-deps
         [validerOgSettFelt]
     );
 
@@ -135,6 +138,7 @@ export const useFelt = <Verdi = string>({
             onChange,
             value: feltState.verdi,
         }),
+        // react-doctor-disable-next-line react-doctor/no-effect-with-fresh-deps
         [validerOgSettFelt]
     );
 
@@ -145,6 +149,7 @@ export const useFelt = <Verdi = string>({
             id,
             value: feltState.verdi,
         }),
+        // react-doctor-disable-next-line react-doctor/no-effect-with-fresh-deps
         [validerOgSettFelt]
     );
 
@@ -159,6 +164,7 @@ export const useFelt = <Verdi = string>({
             onChange,
             validerOgSettFelt,
         }),
+        // react-doctor-disable-next-line react-doctor/no-effect-with-fresh-deps
         [feltState, hentNavInputProps, validerOgSettFelt, nullstill, onChange]
     );
 };
