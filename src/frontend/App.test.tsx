@@ -6,6 +6,8 @@ import { AxiosError } from 'axios';
 import { hentInnloggetBruker } from '@/api/saksbehandler';
 
 import { App } from './App';
+import * as feilrapportering from './komponenter/error-boundary/rapporterRenderFeil';
+import * as header from './komponenter/header/Header';
 
 vi.mock('@/api/saksbehandler', () => ({ hentInnloggetBruker: vi.fn() }));
 
@@ -28,6 +30,39 @@ describe('App - innloggingsstatus', () => {
         render(<App />);
 
         expect(screen.getByTitle('Laster inn siden')).toBeInTheDocument();
+    });
+
+    test('viser appens feilside og rapporterer feil fanget av rotrouteren', async ({
+        onTestFinished,
+    }) => {
+        const routerfeil = new Error('Simulert routerfeil');
+        const headerMock = vi.spyOn(header, 'Header').mockImplementation(() => {
+            throw routerfeil;
+        });
+        const rapportering = vi
+            .spyOn(feilrapportering, 'rapporterRenderFeil')
+            .mockImplementation(() => undefined);
+        onTestFinished(() => {
+            headerMock.mockRestore();
+            rapportering.mockRestore();
+        });
+
+        vi.mocked(hentInnloggetBruker).mockResolvedValue({
+            displayName: 'Test Saksbehandler',
+            email: 'test@example.com',
+            firstName: 'Test',
+            identifier: 'test',
+            lastName: 'Saksbehandler',
+            enhet: '0000',
+            navIdent: 'T123456',
+        });
+
+        render(<App />, { onCaughtError: vi.fn() });
+
+        expect(
+            await screen.findByRole('heading', { name: 'Oi, dette fungerte visst ikke' })
+        ).toBeInTheDocument();
+        expect(rapportering).toHaveBeenCalledExactlyOnceWith(routerfeil, expect.anything());
     });
 
     test('viser ikke tilgang når sesjonen har utløpt', async () => {

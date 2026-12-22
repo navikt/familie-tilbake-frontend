@@ -9,6 +9,10 @@ import { AppProvider, useApp } from './context/AppContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { TogglesProvider } from './context/TogglesContext';
 import { ErrorBoundary } from './komponenter/error-boundary/ErrorBoundary';
+import {
+    RouterErrorBoundary,
+    rapporterRouterfeil,
+} from './komponenter/error-boundary/RouterErrorBoundary';
 import { lazyImportMedRetry } from './komponenter/feilInnlasting/FeilInnlasting';
 import { Header } from './komponenter/header/Header';
 import { Toasts } from './komponenter/toast/Toasts';
@@ -60,6 +64,7 @@ const TogglesLayout: FC = () => (
 const router = createBrowserRouter([
     {
         element: <AppLayout />,
+        ErrorBoundary: RouterErrorBoundary,
         children: [
             {
                 element: <TogglesLayout />,
@@ -99,7 +104,7 @@ export const App: FC = () => {
                 <ErrorBoundary>
                     <ThemeProvider>
                         <main aria-label="Hovedinnhold">
-                            <RouterProvider router={router} />
+                            <RouterProvider router={router} onError={rapporterRouterfeil} />
                         </main>
                     </ThemeProvider>
                 </ErrorBoundary>
