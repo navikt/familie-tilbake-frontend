@@ -449,11 +449,10 @@ const PeriodeRad: FC<PeriodeRadProps> = ({
             muligGrunnlag => muligGrunnlag.bestemmelse.nøkkel === bestemmelse
         )?.grunnlag ?? [];
     const { register, setValue, formState } = useFormContext<OppdaterFaktaOmFeilutbetalingSchema>();
-    const nullstillBestemmelse = (index: number): void => {
-        setValue(`perioder.${periodeIndex}.rettsligGrunnlag.${index}.grunnlag`, '', {
-            shouldDirty: true,
-        });
-    };
+    const grunnlagsfelter = periode.rettsligGrunnlag.map(({ bestemmelse }, index) => ({
+        bestemmelse,
+        feltnavn: `perioder.${periodeIndex}.rettsligGrunnlag.${index}` as const,
+    }));
 
     return (
         <Table.Row className={visNyPeriodeMarkering ? 'bg-ax-bg-success-soft!' : undefined}>
@@ -461,22 +460,22 @@ const PeriodeRad: FC<PeriodeRadProps> = ({
                 {formatterDatostring(periodeInfo.fom)}–{formatterDatostring(periodeInfo.tom)}
             </Table.DataCell>
             <Table.DataCell className={erSiste ? 'border-b-0' : ''}>
-                {periode.rettsligGrunnlag.map((_, index) => (
+                {grunnlagsfelter.map(({ feltnavn }, index) => (
                     <Select
                         label="Velg bestemmelse"
                         hideLabel
                         size="small"
                         readOnly={behandlingILesemodus}
-                        key={crypto.randomUUID()}
+                        key={feltnavn}
                         error={
                             formState.errors.perioder
                                 ?.at?.(periodeIndex)
                                 ?.rettsligGrunnlag?.at?.(index)?.bestemmelse?.message
                         }
-                        {...register(
-                            `perioder.${periodeIndex}.rettsligGrunnlag.${index}.bestemmelse`,
-                            { onChange: () => nullstillBestemmelse(index) }
-                        )}
+                        {...register(`${feltnavn}.bestemmelse`, {
+                            onChange: () =>
+                                setValue(`${feltnavn}.grunnlag`, '', { shouldDirty: true }),
+                        })}
                         className="flex-1"
                     >
                         <option value="" disabled>
@@ -491,26 +490,26 @@ const PeriodeRad: FC<PeriodeRadProps> = ({
                 ))}
             </Table.DataCell>
             <Table.DataCell className={erSiste ? 'border-b-0' : ''}>
-                {periode.rettsligGrunnlag.map((rettsligGrunnlag, index) => (
+                {grunnlagsfelter.map(({ bestemmelse, feltnavn }, index) => (
                     <Select
                         label="Velg grunnlag"
                         hideLabel
                         size="small"
-                        key={rettsligGrunnlag.grunnlag}
+                        key={feltnavn}
                         readOnly={behandlingILesemodus}
                         error={
                             formState.errors.perioder
                                 ?.at?.(periodeIndex)
                                 ?.rettsligGrunnlag?.at?.(index)?.grunnlag?.message
                         }
-                        {...register(`perioder.${periodeIndex}.rettsligGrunnlag.${index}.grunnlag`)}
+                        {...register(`${feltnavn}.grunnlag`)}
                         className="flex-1"
                     >
                         <>
                             <option value="" disabled>
                                 Velg grunnlag
                             </option>
-                            {tilgjengeligeGrunnlag(rettsligGrunnlag.bestemmelse).map(grunnlag => (
+                            {tilgjengeligeGrunnlag(bestemmelse).map(grunnlag => (
                                 <option key={grunnlag.nøkkel} value={grunnlag.nøkkel}>
                                     {grunnlag.beskrivelse}
                                 </option>

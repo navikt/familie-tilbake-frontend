@@ -138,7 +138,7 @@ describe('Fakta om feilutbetaling', () => {
     });
 
     describe('Rettslig grunnlag', () => {
-        test('Markerer en ny periode grønn i fem sekunder', () => {
+        test('Markerer en ny periode grønn i fem sekunder uten å miste fokus', () => {
             vi.useFakeTimers();
 
             try {
@@ -159,14 +159,20 @@ describe('Fakta om feilutbetaling', () => {
                 const nyPeriodeRad = within(screen.getByRole('table')).getByRole('row', {
                     name: /20\.04\.1969/,
                 });
+                const bestemmelsefelt = within(nyPeriodeRad).getByRole('combobox', {
+                    name: 'Velg bestemmelse',
+                });
+                bestemmelsefelt.focus();
 
                 expect(nyPeriodeRad).toHaveClass('bg-ax-bg-success-soft!');
+                expect(bestemmelsefelt).toHaveFocus();
 
                 act(() => vi.advanceTimersByTime(4999));
                 expect(nyPeriodeRad).toHaveClass('bg-ax-bg-success-soft!');
 
                 act(() => vi.advanceTimersByTime(1));
                 expect(nyPeriodeRad).not.toHaveClass('bg-ax-bg-success-soft!');
+                expect(bestemmelsefelt).toHaveFocus();
             } finally {
                 vi.useRealTimers();
             }

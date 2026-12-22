@@ -8,19 +8,25 @@ import { formaterIdent, lagPersonLabel } from '@/utils/formatter';
 export const BrevmottakerListe: FC = () => {
     const { institusjon, bruker } = useFagsak();
     const { manuelleBrevmottakere } = useBehandling();
-    const brevmottakere = manuelleBrevmottakere.map(({ brevmottaker }) => brevmottaker);
     const skalViseInstitusjon = !!institusjon;
-    const harUtenlandskAdresse = brevmottakere.some(
-        mottaker => mottaker.type === MottakerType.BrukerMedUtenlandskAdresse
+    const mottakereMedUtenlandskAdresse = manuelleBrevmottakere.filter(
+        ({ brevmottaker }) => brevmottaker.type === MottakerType.BrukerMedUtenlandskAdresse
     );
-    const harFullmektig = brevmottakere.some(mottaker => mottaker.type === MottakerType.Fullmektig);
-    const harVerge = brevmottakere.some(mottaker => mottaker.type === MottakerType.Verge);
-    const harManuellDødsboadresse = brevmottakere.some(
-        mottaker => mottaker.type === MottakerType.Dødsbo
+    const dødsbomottakere = manuelleBrevmottakere.filter(
+        ({ brevmottaker }) => brevmottaker.type === MottakerType.Dødsbo
+    );
+    const fullmektiger = manuelleBrevmottakere.filter(
+        ({ brevmottaker }) => brevmottaker.type === MottakerType.Fullmektig
+    );
+    const verger = manuelleBrevmottakere.filter(
+        ({ brevmottaker }) => brevmottaker.type === MottakerType.Verge
     );
 
     const skalViseSøker =
-        bruker && !institusjon && !harManuellDødsboadresse && !harUtenlandskAdresse;
+        bruker &&
+        !institusjon &&
+        dødsbomottakere.length === 0 &&
+        mottakereMedUtenlandskAdresse.length === 0;
 
     return (
         <ul>
@@ -32,26 +38,18 @@ export const BrevmottakerListe: FC = () => {
                     institusjon.navn?.concat(' |') || ''
                 } ${formaterIdent(institusjon.organisasjonsnummer)}`}</li>
             )}
-            {harUtenlandskAdresse &&
-                brevmottakere
-                    .filter(mottaker => mottaker.type === MottakerType.BrukerMedUtenlandskAdresse)
-                    .map(mottaker => (
-                        <li key={crypto.randomUUID()}>{mottaker.navn} | Utenlandsk adresse</li>
-                    ))}
-            {harManuellDødsboadresse &&
-                brevmottakere
-                    .filter(mottaker => mottaker.type === MottakerType.Dødsbo)
-                    .map(mottaker => <li key={crypto.randomUUID()}>{mottaker.navn} | Dødsbo</li>)}
-            {harFullmektig &&
-                brevmottakere
-                    .filter(mottaker => mottaker.type === MottakerType.Fullmektig)
-                    .map(mottaker => (
-                        <li key={crypto.randomUUID()}>{mottaker.navn} | Fullmektig</li>
-                    ))}
-            {harVerge &&
-                brevmottakere
-                    .filter(mottaker => mottaker.type === MottakerType.Verge)
-                    .map(mottaker => <li key={crypto.randomUUID()}>{mottaker.navn} | Verge</li>)}
+            {mottakereMedUtenlandskAdresse.map(({ id, brevmottaker }) => (
+                <li key={id}>{brevmottaker.navn} | Utenlandsk adresse</li>
+            ))}
+            {dødsbomottakere.map(({ id, brevmottaker }) => (
+                <li key={id}>{brevmottaker.navn} | Dødsbo</li>
+            ))}
+            {fullmektiger.map(({ id, brevmottaker }) => (
+                <li key={id}>{brevmottaker.navn} | Fullmektig</li>
+            ))}
+            {verger.map(({ id, brevmottaker }) => (
+                <li key={id}>{brevmottaker.navn} | Verge</li>
+            ))}
         </ul>
     );
 };

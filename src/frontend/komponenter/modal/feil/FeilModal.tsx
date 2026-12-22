@@ -45,9 +45,7 @@ export const FeilModal: FC<Props> = ({ feil, lukkFeilModal, beskjed }: Props) =>
                                 <List data-aksel-migrated-v8 as="ul" size="small">
                                     <>
                                         {feilObjekt.hvaKanGjøres.map(handling => (
-                                            <List.Item key={crypto.randomUUID()}>
-                                                {handling}
-                                            </List.Item>
+                                            <List.Item key={handling}>{handling}</List.Item>
                                         ))}
                                         {feil.status !== 403 && (
                                             <List.Item>

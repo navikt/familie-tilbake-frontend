@@ -40,15 +40,13 @@ export const Jul: FC = () => {
 
     if (antallLys === 0) return null;
 
+    const tenteLys = Array.from({ length: antallLys }, (_, plass) => plass + 1);
+
     return (
         <div className="ml-6 items-center gap-2 hidden md:flex">
             <Image src={stars} altText="julestjerner" className="h-12 w-12" />
-            {Array.from({ length: antallLys }).map((_, index) => (
-                <Image
-                    key={crypto.randomUUID()}
-                    src={christmasCandle}
-                    altText={`adventslys ${index + 1}`}
-                />
+            {tenteLys.map(lysnummer => (
+                <Image key={lysnummer} src={christmasCandle} altText={`adventslys ${lysnummer}`} />
             ))}
 
             <Image src={stars} altText="julestjerner" className="h-12 w-12" />
