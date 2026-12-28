@@ -26,7 +26,7 @@
     ]
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.24",
+    "@hookform/resolvers": "7.0.29",
     "@nais/apm": "0.7.5",
     "@navikt/aksel-icons": "8.24.0",
     "@navikt/ds-css": "8.24.0",
@@ -34,7 +34,7 @@
     "@navikt/ds-tailwind": "8.24.0",
     "@prometheus-io/client": "0.16.1",
     "@tanstack/react-query": "5.108.9",
-    "axios": "1.22.0",
+    "axios": "1.23.0",
     "connect-redis": "11.0.0",
     "constate": "4.0.0",
     "cookie-parser": "1.4.7",
@@ -54,11 +54,11 @@
     "tailwindcss": "4.3.5",
     "winston": "3.19.0",
     "zod": "4.6.7",
-    "zustand": "5.1.0"
+    "zustand": "5.1.1"
   },
   "devDependencies": {
     "@axe-core/react": "4.14.1",
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@hey-api/openapi-ts": "0.99.0",
     "@peculiar/webcrypto": "2.0.0",
     "@tailwindcss/vite": "4.3.5",
@@ -73,13 +73,13 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "esbuild": "0.28.2",
     "husky": "9.1.7",
     "jsdom": "31.3.0",
     "lint-staged": "17.7.1",
     "typescript": "7.1.2",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "vite-plugin-compression": "0.5.1",
     "vitest": "5.1.2"
   },
