@@ -33,7 +33,7 @@
     "@navikt/ds-react": "8.24.0",
     "@navikt/ds-tailwind": "8.24.0",
     "@prometheus-io/client": "0.16.1",
-    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-query": "5.108.10",
     "axios": "1.23.0",
     "connect-redis": "11.0.0",
     "constate": "4.0.0",
