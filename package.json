@@ -26,14 +26,14 @@
     ]
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.29",
+    "@hookform/resolvers": "7.0.36",
     "@nais/apm": "0.7.5",
     "@navikt/aksel-icons": "8.24.0",
     "@navikt/ds-css": "8.24.0",
     "@navikt/ds-react": "8.24.0",
     "@navikt/ds-tailwind": "8.24.0",
     "@prometheus-io/client": "0.16.1",
-    "@tanstack/react-query": "5.108.10",
+    "@tanstack/react-query": "5.109.0",
     "axios": "1.23.0",
     "connect-redis": "11.0.0",
     "constate": "4.0.0",
